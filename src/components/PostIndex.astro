@@ -1,0 +1,73 @@
+---
+import { minutes, ymd, type Post } from '../lib/posts';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+let lastYear = '';
+const rows = posts.map((p) => {
+  const y = String(p.data.date.getUTCFullYear());
+  const showYear = y !== lastYear;
+  lastYear = y;
+  return { p, y, showYear };
+});
+---
+<ol class="index" reversed>
+  {
+    rows.map(({ p, y, showYear }) => (
+      <li class:list={['row', { 'year-start': showYear }]}>
+        <a href={`/writing/${p.id}/`} lang={p.data.lang}>
+          <span class="year mono" aria-hidden={!showYear}>{showYear ? y : ''}</span>
+          <span class="date mono">{ymd(p.data.date)}</span>
+          <span class="title">{p.data.title}</span>
+          <span class="meta mono">
+            {p.data.tags.length > 0 && <span>{p.data.tags.join(', ')}</span>}
+            {p.data.lang !== 'en' && <span class="lang">{p.data.lang.toUpperCase()}</span>}
+            <span>{minutes(p.data.words)}&nbsp;min</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .row { border-bottom: 1px solid var(--hair); }
+  .row.year-start { border-top: 1px solid var(--ink); margin-top: -1px; }
+  .row a {
+    display: grid;
+    grid-template-columns: 5rem 7.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding: 1rem 0.75rem;
+    margin: 0 -0.75rem;
+    text-decoration: none;
+    transition: background-color 90ms linear, color 90ms linear;
+  }
+  .row a:hover, .row a:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+    outline: none;
+  }
+  .row a:hover .meta, .row a:focus-visible .meta, .row a:hover .date, .row a:focus-visible .date { color: var(--paper); }
+  .year { font-size: 0.85rem; font-weight: 600; }
+  .date { font-size: 0.78rem; color: var(--ink-3); }
+  .title {
+    font-family: var(--serif);
+    font-size: clamp(1.35rem, 2.3vw, 1.9rem);
+    line-height: 1.12;
+    letter-spacing: -0.005em;
+  }
+  .meta {
+    display: flex; gap: 0.9rem; justify-content: flex-end;
+    font-size: 0.72rem; color: var(--ink-2); white-space: nowrap; text-transform: lowercase;
+  }
+  .lang { border: 1px solid currentColor; padding: 0 0.3em; text-transform: uppercase; }
+
+  @media (max-width: 52rem) {
+    .row a { grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0.25rem 1rem; }
+    .date { display: none; }
+    .title { grid-column: 2; }
+    .meta { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; white-space: normal; }
+    .year { grid-row: 1 / span 2; }
+  }
+</style>

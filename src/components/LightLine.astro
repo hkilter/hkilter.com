@@ -1,0 +1,130 @@
+---
+// A measured line and a counter, both running at the speed of light.
+// c = 299 792 458 m/s exactly (SI definition of the metre).
+---
+
+<section class="light" aria-labelledby="light-label">
+  <p class="light-count mono" aria-hidden="true"><span data-km>0</span><span class="unit">km</span></p>
+  <p class="label light-caption" id="light-label">
+    How far light has travelled since you opened this page.
+    <span class="nowrap" data-earth></span>
+  </p>
+
+  <div class="ruler" data-ruler role="img" aria-label="A ruler marked in centimetres, with a pulse crossing it at the speed of light slowed one billion times">
+    <span class="pulse" data-pulse></span>
+  </div>
+  <p class="label ruler-read">
+    <span>c = 299&#8239;792&#8239;458 m/s</span>
+    <span>This line: <span data-cm>—</span> cm. Light crosses it in <span data-ns>—</span> ns. The pulse is slowed 10<sup>9</sup>×.</span>
+  </p>
+</section>
+
+<style>
+  .light { padding: clamp(2.5rem, 7vw, 5.5rem) 0 0; }
+  .light-count {
+    margin: 0;
+    font-weight: 250;
+    font-size: clamp(2.6rem, 11vw, 10.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .unit {
+    font-size: 0.22em;
+    letter-spacing: 0.08em;
+    margin-left: 0.6em;
+    vertical-align: 0.3em;
+  }
+  .light-caption { margin: 1.1rem 0 0; max-width: 46rem; }
+  .nowrap { white-space: nowrap; }
+
+  .ruler {
+    position: relative;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    height: 1.25rem;
+    border-bottom: 1px solid var(--ink);
+    background-image:
+      repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 10cm),
+      repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 5cm),
+      repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 1cm),
+      repeating-linear-gradient(to right, var(--ink-3) 0 1px, transparent 1px 1mm);
+    background-size: 100% 100%, 100% 70%, 100% 45%, 100% 18%;
+    background-position: left bottom;
+    background-repeat: no-repeat;
+  }
+  .pulse {
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 3rem;
+    height: 3px;
+    background: linear-gradient(to right, transparent, var(--ink));
+    transform: translateX(-3rem);
+    opacity: 0;
+  }
+  .pulse.run { animation: cross var(--t, 1s) linear infinite; opacity: 1; }
+  @keyframes cross {
+    from { transform: translateX(-3rem); }
+    to { transform: translateX(var(--w, 100vw)); }
+  }
+  .ruler-read {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 2rem;
+    margin: 0.8rem 0 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse.run { animation: none; opacity: 0; }
+  }
+</style>
+
+<script>
+  const C_KM_PER_MS = 299_792.458 / 1000; // km per millisecond
+  const EARTH_KM = 40_075; // equatorial circumference
+  const CM_PER_PX = 2.54 / 96; // CSS reference pixel
+
+  const km = document.querySelector<HTMLElement>('[data-km]');
+  const earth = document.querySelector<HTMLElement>('[data-earth]');
+  const ruler = document.querySelector<HTMLElement>('[data-ruler]');
+  const pulse = document.querySelector<HTMLElement>('[data-pulse]');
+  const cmEl = document.querySelector<HTMLElement>('[data-cm]');
+  const nsEl = document.querySelector<HTMLElement>('[data-ns]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const group = (n: number) => Math.floor(n).toLocaleString('en-US').replace(/,/g, ' ');
+
+  function tick() {
+    const d = performance.now() * C_KM_PER_MS;
+    if (km) km.textContent = group(d);
+    if (earth) {
+      const laps = d / EARTH_KM;
+      earth.textContent = laps >= 1 ? `That is ${laps.toFixed(laps < 10 ? 1 : 0)} times around the Earth.` : '';
+    }
+  }
+
+  function measure() {
+    if (!ruler) return;
+    const px = ruler.getBoundingClientRect().width;
+    const cm = px * CM_PER_PX;
+    const ns = cm / 100 / 299_792_458 * 1e9; // metres / c, in nanoseconds
+    if (cmEl) cmEl.textContent = cm.toFixed(1);
+    if (nsEl) nsEl.textContent = ns.toFixed(2);
+    if (pulse && !reduce) {
+      // one nanosecond of light becomes one second on screen
+      pulse.style.setProperty('--t', `${ns.toFixed(3)}s`);
+      pulse.style.setProperty('--w', `${px}px`);
+      pulse.classList.add('run');
+    }
+  }
+
+  tick();
+  measure();
+  window.addEventListener('resize', measure, { passive: true });
+  if (reduce) setInterval(tick, 1000);
+  else {
+    const loop = () => { tick(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+</script>

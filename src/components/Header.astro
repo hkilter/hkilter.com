@@ -1,0 +1,21 @@
+---
+import Mark from './Mark.astro';
+import { site } from '../data/site';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => {
+  const h = href.replace(/\/$/, '') || '/';
+  if (h === '/') return path === '/' || path.startsWith('/writing') ? 'page' : undefined;
+  return path.startsWith(h) ? 'page' : undefined;
+};
+---
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label={`${site.name}, home`}>
+      <Mark size="2rem" />
+      <span class="brand-name">{site.name}</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      {site.nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
+    </nav>
+  </div>
+</header>

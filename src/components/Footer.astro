@@ -1,0 +1,14 @@
+---
+import { site } from '../data/site';
+const year = new Date().getUTCFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="label">{site.colophon}</p>
+    <ul>
+      {site.links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}</a></li>)}
+      <li><a href="/rss.xml">RSS</a></li>
+    </ul>
+    <p class="label">© {year} H. Kemal İlter</p>
+  </div>
+</footer>

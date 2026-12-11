@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { allPosts, longDate, minutes } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const hasMath = /\$[^$\n]+\$|\$\$/.test(post.body ?? '');
+const t = d.lang === 'tr'
+  ? { back: '← Dizin', min: 'dk okuma', newer: 'Daha yeni', older: 'Daha eski' }
+  : { back: '← Index', min: 'min read', newer: 'Newer', older: 'Older' };
+---
+<Base title={d.title} description={d.description} lang={d.lang} type="article" math={hasMath}>
+  <article class="wrap post">
+    <header class="post-head">
+      <a class="label back" href="/#writing">{t.back}</a>
+      <h1>{d.title}</h1>
+      <p class="label meta">
+        <time datetime={d.date.toISOString()}>{longDate(d.date, d.lang)}</time>
+        <span>{minutes(d.words)} {t.min}</span>
+        {d.tags.map((tag) => <span>{tag}</span>)}
+      </p>
+    </header>
+    <div class="prose" lang={d.lang}>
+      <Content />
+    </div>
+    <nav class="pager" aria-label="More writing">
+      {newer ? <a href={`/writing/${newer.id}/`}><span class="label">{t.newer}</span><span class="pt">{newer.data.title}</span></a> : <span />}
+      {older ? <a href={`/writing/${older.id}/`} class="older"><span class="label">{t.older}</span><span class="pt">{older.data.title}</span></a> : <span />}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .post-head { padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(2rem, 5vw, 3.5rem); border-bottom: 1px solid var(--ink); margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .back { text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  .post-head h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(2.4rem, 6.4vw, 5.6rem); line-height: 0.98; letter-spacing: -0.02em;
+    margin: 1.5rem 0 0; max-width: 18ch;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 1.75rem 0 0; }
+  .prose { margin-left: clamp(0rem, 12vw, 11rem); }
+  .pager {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+    margin-top: 5rem; border-top: 1px solid var(--ink); padding-top: 1.25rem;
+  }
+  .pager a { text-decoration: none; display: grid; gap: 0.4rem; }
+  .pager .older { text-align: right; }
+  .pager .pt { font-family: var(--serif); font-size: 1.4rem; line-height: 1.15; }
+  .pager a:hover .pt { text-decoration: underline; text-decoration-thickness: 1px; }
+  @media (max-width: 52rem) { .prose { margin-left: 0; } }
+</style>
