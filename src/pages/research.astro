@@ -50,7 +50,7 @@ const toc = [
       </blockquote>
 
       <section class="section" id="domains" aria-labelledby="domains-h">
-        <h2 id="domains-h"><span class="num">01</span>Domains</h2>
+        <h2 id="domains-h">Domains</h2>
         <dl class="domains">
           {domains.map(([t, d]) => (
             <div><dt>{t}</dt><dd class="muted">{d}</dd></div>
@@ -59,7 +59,7 @@ const toc = [
       </section>
 
       <section class="section" id="statement" aria-labelledby="statement-h">
-        <h2 id="statement-h"><span class="num">02</span>Statement of research</h2>
+        <h2 id="statement-h">Statement of research</h2>
         <div class="prose">
           {statement.map((p) => <p>{p}</p>)}
         </div>
@@ -67,7 +67,7 @@ const toc = [
 
       {groups.map((g, i) => (
         <section class="section" id={slug(g.title)} aria-labelledby={`${slug(g.title)}-h`}>
-          <h2 id={`${slug(g.title)}-h`}><span class="num">{String(i + 3).padStart(2, '0')}</span>{g.title} <span class="count">{g.entries.length}</span></h2>
+          <h2 id={`${slug(g.title)}-h`}>{g.title} <span class="count">{g.entries.length}</span></h2>
           <ol class="works">
             {g.entries.map((e) => (
               <li>
@@ -87,7 +87,7 @@ const toc = [
       ))}
 
       <section class="section" id="swarm-intelligence" aria-labelledby="swarm-h">
-        <h2 id="swarm-h"><span class="num">{String(groups.length + 3).padStart(2, '0')}</span>Talk: Swarm Intelligence</h2>
+        <h2 id="swarm-h">Talk: Swarm Intelligence</h2>
         <p><a href="https://figshare.com/articles/presentation/Swarm_Intelligence/16910104">View the slides on figshare</a></p>
       </section>
 

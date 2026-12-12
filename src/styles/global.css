@@ -1,11 +1,11 @@
-/* hkilter.com: warm paper, quiet type, a reading column and a numbered contents list. */
+/* hkilter.com: warm paper, quiet type, a reading column and a contents list. */
 
 :root {
   --paper: #f8f7f3;
   --paper-2: #efede6;
   --ink: #1d1c1a;
   --ink-2: #57554f;
-  --ink-3: #8a877f;
+  --ink-3: #6b6861;
   --line: #e0ddd3;
   --accent: #1f5f59;
   --select: rgba(31, 95, 89, 0.18);
@@ -25,7 +25,7 @@
     --paper-2: #24231f;
     --ink: #edebe4;
     --ink-2: #b4b1a8;
-    --ink-3: #87847b;
+    --ink-3: #9a978e;
     --line: #34322d;
     --accent: #84c7be;
     --select: rgba(132, 199, 190, 0.25);
@@ -41,7 +41,8 @@ body {
   font-feature-settings: 'pnum' on, 'lnum' on;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-::selection { background: var(--select); }
+::selection { background: var(--select); color: var(--ink); }
+html { caret-color: var(--accent); accent-color: var(--accent); }
 img, svg { max-width: 100%; height: auto; }
 a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: var(--ink-3); }
 a:hover { text-decoration-color: currentColor; }
@@ -64,7 +65,7 @@ p { text-wrap: pretty; }
 /* ---------- small type ---------- */
 .caption { font-size: 0.8125rem; line-height: 1.54; letter-spacing: 0.01em; }
 .label { font-size: 0.8125rem; line-height: 1.54; letter-spacing: 0.01em; color: var(--ink-3); }
-.num { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.02em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.num { font-size: 0.8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .muted { color: var(--ink-2); }
 
 /* ---------- site header ---------- */
@@ -98,10 +99,11 @@ p { text-wrap: pretty; }
 .body { border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 6vw, 4rem); }
 .contents { grid-column: 1 / -1; margin-bottom: 2.5rem; }
 .contents ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.contents li { border-bottom: 1px solid var(--line); }
-.contents a { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.5rem; padding: 0.55rem 0; font-size: 0.875rem; line-height: 1.35; color: var(--ink-2); text-decoration: none; }
+.contents ol > li { border-bottom: 1px solid var(--line); }
+.contents a { display: block; padding: 0.6rem 0 0.6rem 0.9rem; margin-left: -0.9rem; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); text-decoration: none; }
 .contents a:hover { color: var(--ink); }
-.contents .num { padding-top: 0.1rem; }
+.contents a[aria-current] { color: var(--ink); font-weight: 600; }
+.contents a[aria-current]::before { content: ''; position: absolute; width: 0.35rem; height: 0.35rem; margin: 0.5em 0 0 -0.75rem; border-radius: 50%; background: var(--accent); }
 .column { grid-column: 1 / -1; min-width: 0; }
 @media (min-width: 60rem) {
   .contents { grid-column: 1 / span 3; margin: 0; }
@@ -116,7 +118,6 @@ p { text-wrap: pretty; }
 .section { scroll-margin-top: 1.5rem; }
 .section + .section { margin-top: clamp(3.5rem, 8vw, 5.5rem); }
 .section > h2, .h2 { margin: 0 0 1.25rem; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; }
-.section > h2 .num { display: block; margin-bottom: 0.6rem; }
 
 /* ---------- writing list ---------- */
 .filters { display: grid; gap: 1.25rem; }
@@ -130,12 +131,12 @@ p { text-wrap: pretty; }
 @media (min-width: 60rem) { .filters ul { display: grid; gap: 0.1rem; } }
 
 .year + .year { margin-top: 3rem; }
-.year > h3 { margin: 0; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); letter-spacing: 0.01em; }
+.year > h2, .year > h3 { margin: 0; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); letter-spacing: 0.01em; }
 .entries { list-style: none; margin: 0; padding: 0; }
-.entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
+.entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding: 1.5rem 0 1.6rem; border-bottom: 1px solid var(--line); }
 @media (min-width: 40rem) { .entry { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--gutter); } }
 .entry time { color: var(--ink-3); padding-top: 0.3rem; }
-.entry .t { display: block; font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.008em; text-decoration: none; }
+.entry .t { display: block; font-size: 1.25rem; font-weight: 600; line-height: 1.32; letter-spacing: -0.008em; text-decoration: none; }
 .entry .t:hover { text-decoration: underline; }
 .entry .d { margin: 0.4rem 0 0; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .entry .m { margin: 0.55rem 0 0; color: var(--ink-3); }
@@ -145,10 +146,10 @@ p { text-wrap: pretty; }
 .prose { font-family: var(--serif); font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; font-variation-settings: 'opsz' 16; }
 .prose > * { margin-block: 0; }
 .prose > * + * { margin-top: 1.1em; }
-.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { font-family: var(--sans); line-height: 1.2; letter-spacing: -0.012em; font-weight: 600; scroll-margin-top: 1.5rem; }
-.prose h2 { font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.9rem); margin-top: 2.4em; }
-.prose h3 { font-size: 1.25rem; margin-top: 2em; }
-.prose h4, .prose h5, .prose h6 { font-size: 1.0625rem; margin-top: 1.7em; }
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { font-family: var(--sans); line-height: 1.3; letter-spacing: -0.012em; font-weight: 600; scroll-margin-top: 1.5rem; }
+.prose h2 { font-size: clamp(1.875rem, 1.6rem + 0.9vw, 2.125rem); margin-top: 2.4em; }
+.prose h3 { font-size: 1.5rem; margin-top: 2em; }
+.prose h4, .prose h5, .prose h6 { font-size: 1.1875rem; margin-top: 1.7em; }
 .prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: 0.6em; }
 .prose ul, .prose ol { padding-left: 1.25em; }
 .prose li + li { margin-top: 0.35em; }
@@ -161,7 +162,7 @@ p { text-wrap: pretty; }
 .prose pre code { background: none; padding: 0; }
 .prose a { overflow-wrap: anywhere; text-decoration-color: var(--accent); }
 .prose a:hover { color: var(--accent); }
-.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-family: var(--sans); font-size: 0.875rem; line-height: 1.45; max-width: 100%; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-family: var(--sans); font-size: 0.9375rem; line-height: 1.5; max-width: 100%; }
 .prose td, .prose th { padding: 0.55rem 0.9rem 0.55rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 7rem; }
 .prose tr:first-child td, .prose th { font-weight: 600; border-bottom: 1px solid var(--ink); }
 .prose figure { margin-inline: 0; }

@@ -27,7 +27,7 @@ const toc = [
       <p class="lede">{philosophy[0]}</p>
 
       <section class="section" id="courses" aria-labelledby="courses-h">
-        <h2 id="courses-h"><span class="num">01</span>Courses</h2>
+        <h2 id="courses-h">Courses</h2>
         {terms.map((t, i) => (
           <div class="term">
             <h3 class="caption">{t.term}{i === 0 && ' · this term'}</h3>
@@ -37,14 +37,14 @@ const toc = [
       </section>
 
       <section class="section" id="students" aria-labelledby="students-h">
-        <h2 id="students-h"><span class="num">02</span>For students</h2>
+        <h2 id="students-h">For students</h2>
         <ul class="rows">
           {forStudents.map((s) => <li><a href={s.href}>{s.title}</a></li>)}
         </ul>
       </section>
 
       <section class="section" id="philosophy" aria-labelledby="philosophy-h">
-        <h2 id="philosophy-h"><span class="num">03</span>Teaching philosophy</h2>
+        <h2 id="philosophy-h">Teaching philosophy</h2>
         <div class="prose">
           {philosophy.slice(1).map((p) => <p>{p}</p>)}
           <p>Good luck,<br />Prof. H. Kemal İlter, PhD</p>
@@ -52,7 +52,7 @@ const toc = [
       </section>
 
       <section class="section" id="readings" aria-labelledby="readings-h">
-        <h2 id="readings-h"><span class="num">04</span>Readings</h2>
+        <h2 id="readings-h">Readings</h2>
         {readings.map((r) => (
           <div class="term">
             <h3 class="caption">{r.group}</h3>

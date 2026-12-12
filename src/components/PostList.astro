@@ -47,7 +47,7 @@ const day = (d: Date, lang: string) =>
     {heading && <h2 class="h2">{heading}</h2>}
     {years.map((y) => (
       <section class="year" data-year>
-        <h3>{y}</h3>
+        {heading ? <h3>{y}</h3> : <h2>{y}</h2>}
         <ol class="entries">
           {posts.filter((p) => p.data.date.getUTCFullYear() === y).map((p) => (
             <li class="entry" data-lang={p.data.lang} data-tags={p.data.tags.join('|')}>
