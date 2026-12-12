@@ -16,7 +16,7 @@ npm run preview   # serves dist/
 - `src/content/posts/` holds the writings, one Markdown file each. The front matter gives `title`, `date`, `tags`, `lang` (`en`, `tr` or `fr`), `description` and `words`. Set `draft: true` to keep a post off the site.
 - `src/pages/` holds the pages: the index of writing (home and `/writing/`), each post, Bio, Research, Teaching, RSS and 404.
 - `src/data/site.ts` holds the name, the short introduction, the links and the navigation. `src/data/publications.ts` holds the lists on the Research page, and `src/data/teaching.ts` the courses, notes and readings on the Teaching page (the home page shows the current term from it).
-- `src/styles/global.css` holds the look: a cobalt band at the top and bottom of every page over white paper, Archivo for headings and Source Serif 4 for reading, one orange accent, and a dark version that follows the visitor's system setting. `src/components/PostList.astro` is the list of writing with its language and topic filters.
+- `src/styles/global.css` holds the look: warm off-white paper, Hanken Grotesk for titles and labels, Newsreader for reading, a 12-column grid with a numbered contents list on the left and a reading column in the middle, and a dark version that follows the visitor's system setting. `src/components/PageHead.astro` draws each page's title and details, `Contents.astro` the numbered contents, and `PostList.astro` the list of writing with its language and topic filters.
 - `notion-export/posts/` keeps the raw Notion export the posts were made from.
 
 ## Bringing posts over from Notion again

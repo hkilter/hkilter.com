@@ -1,70 +1,81 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Contents from '../components/Contents.astro';
 // Copied from the Notion "Teaching" and "Teaching Philosophy" pages.
 import { philosophy, terms, forStudents, readings } from '../data/teaching';
-const [now, ...past] = terms;
+const [now] = terms;
+const toc = [
+  { id: 'courses', text: 'Courses' },
+  { id: 'students', text: 'For students' },
+  { id: 'philosophy', text: 'Teaching philosophy' },
+  { id: 'readings', text: 'Readings' },
+];
 ---
 <Base title="Teaching" description="Teaching philosophy, courses, notes for students and readings.">
-  <div class="wrap page-top" slot="top">
-    <h1>Teaching</h1>
-    <p class="lede">{philosophy[0]}</p>
-  </div>
+  <PageHead
+    strong="Teaching"
+    span="Courses, notes and readings"
+    details={[
+      { label: `This term, ${now.term}`, items: now.courses.map((c) => ({ text: c })) },
+      { label: 'For students', items: forStudents.map((s) => ({ text: s.title, href: s.href })) },
+    ]}
+  />
+  <div class="grid body">
+    <Contents items={toc} />
+    <div class="column">
+      <p class="lede">{philosophy[0]}</p>
 
-  <div class="wrap">
-    <section class="block" aria-labelledby="courses">
-      <div class="section-head"><h2 id="courses">Courses</h2></div>
-      <div class="terms">
-        {[now, ...past].map((t, i) => (
-          <div class={i === 0 ? 'term current' : 'term'}>
-            <h3>{t.term}{i === 0 && <span class="tag">This term</span>}</h3>
+      <section class="section" id="courses" aria-labelledby="courses-h">
+        <h2 id="courses-h"><span class="num">01</span>Courses</h2>
+        {terms.map((t, i) => (
+          <div class="term">
+            <h3 class="caption">{t.term}{i === 0 && ' · this term'}</h3>
             <ul>{t.courses.map((c) => <li>{c}</li>)}</ul>
           </div>
         ))}
-      </div>
-    </section>
+      </section>
 
-    <section class="block" aria-labelledby="students">
-      <div class="section-head"><h2 id="students">For students</h2></div>
-      <ul class="cards">
-        {forStudents.map((s) => <li><a href={s.href}>{s.title}</a></li>)}
-      </ul>
-    </section>
+      <section class="section" id="students" aria-labelledby="students-h">
+        <h2 id="students-h"><span class="num">02</span>For students</h2>
+        <ul class="rows">
+          {forStudents.map((s) => <li><a href={s.href}>{s.title}</a></li>)}
+        </ul>
+      </section>
 
-    <section class="block" aria-labelledby="philosophy">
-      <div class="section-head"><h2 id="philosophy">Teaching philosophy</h2></div>
-      <div class="prose">
-        {philosophy.slice(1).map((p) => <p>{p}</p>)}
-        <p>Good luck,<br />Prof. H. Kemal İlter, PhD</p>
-      </div>
-    </section>
+      <section class="section" id="philosophy" aria-labelledby="philosophy-h">
+        <h2 id="philosophy-h"><span class="num">03</span>Teaching philosophy</h2>
+        <div class="prose">
+          {philosophy.slice(1).map((p) => <p>{p}</p>)}
+          <p>Good luck,<br />Prof. H. Kemal İlter, PhD</p>
+        </div>
+      </section>
 
-    <section class="block" aria-labelledby="readings">
-      <div class="section-head"><h2 id="readings">Readings</h2></div>
-      <div class="terms">
+      <section class="section" id="readings" aria-labelledby="readings-h">
+        <h2 id="readings-h"><span class="num">04</span>Readings</h2>
         {readings.map((r) => (
           <div class="term">
-            <h3>{r.group}</h3>
+            <h3 class="caption">{r.group}</h3>
             <ol>
               {r.items.map((i) => <li>{i.by}, <a href={i.href}><i>{i.title}</i></a>, {i.year}.</li>)}
             </ol>
           </div>
         ))}
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 </Base>
 
 <style>
-  .page-top .lede { max-width: 44rem; }
-  .block { padding-top: clamp(2.5rem, 6vw, 4rem); }
-  .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
-  .term { border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.4rem; }
-  .term.current { border-color: var(--field); box-shadow: inset 0 4px 0 var(--field); }
-  .term h3 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.75rem; font-size: 1.15rem; font-weight: 800; }
-  .term ul, .term ol { margin: 0; padding-left: 1.1rem; line-height: 1.5; }
-  .term li + li { margin-top: 0.45rem; }
-  .cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
-  .cards a { display: block; height: 100%; padding: 1.25rem 1.4rem; border-radius: 10px; background: var(--soft); color: var(--ink); text-decoration: none; font-size: 1.25rem; font-weight: 750; line-height: 1.25; }
-  .cards a::after { content: ' →'; color: var(--accent); }
-  .cards a:hover { outline: 2px solid var(--link); }
+  .term { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .term:last-child { border-bottom: 1px solid var(--line); }
+  @media (min-width: 40rem) { .term { grid-template-columns: 10rem minmax(0, 1fr); gap: var(--gutter); } }
+  .term h3 { margin: 0; font-weight: 400; color: var(--ink-3); padding-top: 0.15rem; }
+  .term ul, .term ol { margin: 0; padding: 0; list-style: none; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.5; }
+  .term li + li { margin-top: 0.35rem; }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .rows li { border-bottom: 1px solid var(--line); }
+  .rows a { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; font-size: 1.125rem; font-weight: 600; text-decoration: none; }
+  .rows a::after { content: '→'; color: var(--ink-3); }
+  .rows a:hover { text-decoration: underline; }
 </style>

@@ -1,6 +1,8 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Contents from '../../components/Contents.astro';
 import { allPosts, longDate, minutes } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -12,46 +14,55 @@ export async function getStaticPaths() {
 }
 
 const { post, newer, older } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const d = post.data;
 const hasMath = /\$[^$\n]+\$|\$\$/.test(post.body ?? '');
-const t = d.lang === 'tr'
-  ? { back: 'Tüm yazılar', min: 'dakika', newer: 'Daha yeni', older: 'Daha eski' }
-  : { back: 'All writing', min: 'min read', newer: 'Newer', older: 'Older' };
+const tr = d.lang === 'tr';
+const t = tr
+  ? { pub: 'Yayın', read: 'Okuma', min: 'dakika', topics: 'Konular', lang: 'Dil', newer: 'Daha yeni', older: 'Daha eski', all: 'Tüm yazılar', contents: 'İçindekiler' }
+  : { pub: 'Published', read: 'Reading time', min: 'min', topics: 'Topics', lang: 'Language', newer: 'Newer', older: 'Older', all: 'All writing', contents: 'Contents' };
+const langName: Record<string, string> = { en: 'English', tr: 'Türkçe', fr: 'Français' };
+
+// Split "Main: second half" titles into a sans and a serif part.
+const cut = d.title.indexOf(': ');
+const strong = cut > 0 ? d.title.slice(0, cut) : d.title;
+const span = cut > 0 ? d.title.slice(cut + 2) : undefined;
+
+const at = (n: number) => headings.filter((h) => h.depth === n).length;
+const depth = at(2) >= 2 ? 2 : 3;
+const toc = headings.filter((h) => h.depth === depth).map((h) => ({ id: h.slug, text: h.text }));
+
+const details = [
+  { label: t.pub, value: longDate(d.date, d.lang) },
+  { label: t.read, value: `${minutes(d.words)} ${t.min}` },
+  ...(d.tags.length ? [{ label: t.topics, items: d.tags.map((x) => ({ text: x })) }] : []),
+  { label: t.lang, value: langName[d.lang] },
+];
 ---
 <Base title={d.title} description={d.description} lang={d.lang} type="article" math={hasMath}>
-  <header class="wrap post-top" slot="top">
-    <a class="back" href="/writing/">{t.back}</a>
-    <h1>{d.title}</h1>
-    <p class="meta muted">
-      <time datetime={d.date.toISOString()}>{longDate(d.date, d.lang)}</time>
-      <span aria-hidden="true">·</span>
-      <span>{minutes(d.words)} {t.min}</span>
-      {d.tags.map((tag) => <><span aria-hidden="true">·</span><span>{tag}</span></>)}
-    </p>
-  </header>
-  <article class="wrap body">
-    <div class="prose" lang={d.lang}>
-      <Content />
-    </div>
-    <nav class="pager" aria-label="More writing">
-      {newer && <a href={`/writing/${newer.id}/`}><span class="muted">{t.newer}</span><span class="pt">{newer.data.title}</span></a>}
-      {older && <a href={`/writing/${older.id}/`} class="older"><span class="muted">{t.older}</span><span class="pt">{older.data.title}</span></a>}
-    </nav>
-  </article>
+  <PageHead strong={strong} span={span} details={details} />
+  <div class="grid body">
+    {toc.length >= 2 ? <Contents items={toc} label={t.contents} /> : <div class="contents"><a class="caption back" href="/writing/">← {t.all}</a></div>}
+    <article class="column">
+      {d.description && <p class="lede" lang={d.lang}>{d.description}</p>}
+      <div class="prose" lang={d.lang}>
+        <Content />
+      </div>
+      <nav class="pager" aria-label="More writing">
+        {newer ? <a href={`/writing/${newer.id}/`}><span class="label">{t.newer}</span><span class="pt">{newer.data.title}</span></a> : <span />}
+        {older && <a href={`/writing/${older.id}/`} class="older"><span class="label">{t.older}</span><span class="pt">{older.data.title}</span></a>}
+      </nav>
+    </article>
+  </div>
 </Base>
 
 <style>
-  .post-top { padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3.5rem); }
-  .post-top .back { font-weight: 600; font-size: 0.95rem; text-decoration: none; border-bottom: 2px solid var(--field-ink-2); }
-  .post-top .back:hover { border-bottom-color: var(--accent); }
-  .post-top h1 { margin: 1.25rem 0 0; max-width: 24ch; font-size: clamp(2.1rem, 5.2vw, 4.2rem); line-height: 1.02; font-weight: 800; font-stretch: 112%; letter-spacing: -0.025em; }
-  .meta { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; margin: 1.25rem 0 0; }
-  .body { padding-top: clamp(2rem, 5vw, 3.5rem); }
-  .body .prose { margin-inline: auto; }
-  .pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; max-width: 42rem; margin: 4.5rem auto 0; }
-  .pager a { display: grid; gap: 0.35rem; padding: 1.1rem 1.25rem; border-radius: 10px; background: var(--soft); text-decoration: none; color: var(--ink); }
-  .pager a:hover { outline: 2px solid var(--link); }
+  .back { display: inline-block; color: var(--ink-2); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); margin-top: 5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  .pager a { display: grid; gap: 0.3rem; text-decoration: none; }
+  .pager a:hover .pt { text-decoration: underline; }
   .pager .older { text-align: right; }
-  .pager .pt { font-weight: 650; line-height: 1.25; }
+  .pager .pt { font-weight: 600; line-height: 1.3; }
+  @media (max-width: 40rem) { .pager { grid-template-columns: 1fr; } .pager .older { text-align: left; } }
 </style>

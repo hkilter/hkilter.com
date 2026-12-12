@@ -3,11 +3,8 @@ import { site } from '../data/site';
 const path = Astro.url.pathname;
 const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
-<header class="site-header">
-  <a class="brand" href="/" aria-label={`${site.name}, home`}>
-    <span class="brand-mark" aria-hidden="true">Kİ</span>
-    <span>{site.name}</span>
-  </a>
+<header class="site-header grid">
+  <a class="brand" href="/">{site.name}</a>
   <nav class="site-nav" aria-label="Main">
     <ul>
       {site.nav.map((n) => (

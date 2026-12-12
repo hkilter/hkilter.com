@@ -1,14 +1,28 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
 import PostList from '../../components/PostList.astro';
 import { allPosts } from '../../lib/posts';
 const posts = await allPosts();
+const latest = posts[0];
 ---
 <Base title="Writing" description="Essays and notes by H. Kemal İlter on AI, information systems and science.">
-  <div class="wrap page-top" slot="top">
-    <h1>Writing</h1>
-    <p class="lede"><i>L'art pour l'art.</i> Here, I share my thoughts, experiences, and insights on a variety of topics.</p>
+  <PageHead
+    strong="Writing"
+    span="L'art pour l'art"
+    details={[
+      { label: 'Pieces', value: String(posts.length) },
+      { label: 'Languages', value: 'English, Türkçe' },
+      { label: 'Latest', items: [{ text: latest.data.title, href: `/writing/${latest.id}/` }] },
+      { label: 'Follow', items: [{ text: 'RSS feed', href: '/rss.xml' }] },
+    ]}
+  />
+  <div class="grid body">
+    <p class="lede full-lede">Here, I share my thoughts, experiences, and insights on a variety of topics.</p>
+    <PostList posts={posts} />
   </div>
-  <div class="wrap list"><PostList posts={posts} /></div>
 </Base>
-<style>.list { padding-top: clamp(2rem, 5vw, 3rem); }</style>
+<style>
+  .full-lede { grid-column: 1 / -1; }
+  @media (min-width: 60rem) { .full-lede { grid-column: 4 / span 7; } }
+</style>

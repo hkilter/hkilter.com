@@ -1,0 +1,14 @@
+---
+// Numbered list of the page's sections, kept in view while reading.
+interface Props { items: { id: string; text: string }[]; label?: string }
+const { items, label = 'Contents' } = Astro.props;
+---
+<nav class="contents" aria-label={label}>
+  <div class="sticky">
+    <ol>
+      {items.map((it, i) => (
+        <li><a href={`#${it.id}`}><span class="num">{String(i + 1).padStart(2, '0')}</span><span>{it.text}</span></a></li>
+      ))}
+    </ol>
+  </div>
+</nav>

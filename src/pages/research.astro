@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Contents from '../components/Contents.astro';
 import { groups } from '../data/publications';
 
 // Research domains and statement: copied from the Notion Home and
@@ -22,49 +24,58 @@ const statement = [
 
 const short = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/^doi\.org\//, 'doi:');
 const total = groups.reduce((n, g) => n + g.entries.length, 0);
+const slug = (t: string) => t.toLowerCase().replace(/\s+/g, '-');
+const toc = [
+  { id: 'domains', text: 'Domains' },
+  { id: 'statement', text: 'Statement of research' },
+  ...groups.map((g) => ({ id: slug(g.title), text: g.title })),
+  { id: 'swarm-intelligence', text: 'Talk: Swarm Intelligence' },
+];
 ---
 <Base title="Research" description="Research domains, statement of research, publications and talks of H. Kemal İlter.">
-  <div class="wrap page-top" slot="top">
-    <h1>Research</h1>
-    <blockquote class="quote">
-      <p>“Science works, bitches!”</p>
-      <footer>Richard Dawkins<sup><a href="#fn1" id="fnref1">1</a></sup></footer>
-    </blockquote>
-    <ul class="domains">
-      {domains.map(([t, d]) => (
-        <li><h2>{t}</h2><p>{d}</p></li>
-      ))}
-    </ul>
-  </div>
+  <PageHead
+    strong="Research"
+    span="Statement and works"
+    details={[
+      ...groups.slice(0, 3).map((g) => ({ label: g.title, items: [{ text: String(g.entries.length), href: `#${slug(g.title)}` }] })),
+      { label: 'In all', value: `${total} entries` },
+    ]}
+  />
+  <div class="grid body">
+    <Contents items={toc} />
+    <div class="column">
+      <blockquote class="lede quote">
+        <p>“Science works, bitches!”</p>
+        <footer class="caption">Richard Dawkins<sup><a href="#fn1" id="fnref1">1</a></sup></footer>
+      </blockquote>
 
-  <div class="wrap">
-    <section class="block" aria-labelledby="statement">
-      <div class="section-head"><h2 id="statement">Statement of research</h2></div>
-      <div class="prose statement">
-        {statement.map((p) => <p>{p}</p>)}
-      </div>
-    </section>
+      <section class="section" id="domains" aria-labelledby="domains-h">
+        <h2 id="domains-h"><span class="num">01</span>Domains</h2>
+        <dl class="domains">
+          {domains.map(([t, d]) => (
+            <div><dt>{t}</dt><dd class="muted">{d}</dd></div>
+          ))}
+        </dl>
+      </section>
 
-    <section class="block" aria-labelledby="works">
-      <div class="section-head">
-        <h2 id="works">Works</h2>
-        <p>{total} entries, newest first.</p>
-      </div>
-      <nav class="chips" aria-label="Jump to">
-        {groups.map((g) => <a class="chip" href={`#${g.title.toLowerCase().replace(/\s+/g, '-')}`}>{g.title} <span class="muted">{g.entries.length}</span></a>)}
-      </nav>
+      <section class="section" id="statement" aria-labelledby="statement-h">
+        <h2 id="statement-h"><span class="num">02</span>Statement of research</h2>
+        <div class="prose">
+          {statement.map((p) => <p>{p}</p>)}
+        </div>
+      </section>
 
-      {groups.map((g) => (
-        <section class="group" aria-labelledby={g.title.toLowerCase().replace(/\s+/g, '-')}>
-          <h3 id={g.title.toLowerCase().replace(/\s+/g, '-')}>{g.title} <span class="muted">{g.entries.length}</span></h3>
+      {groups.map((g, i) => (
+        <section class="section" id={slug(g.title)} aria-labelledby={`${slug(g.title)}-h`}>
+          <h2 id={`${slug(g.title)}-h`}><span class="num">{String(i + 3).padStart(2, '0')}</span>{g.title} <span class="count">{g.entries.length}</span></h2>
           <ol class="works">
             {g.entries.map((e) => (
               <li>
-                <span class="yr">{e.year}</span>
+                <span class="caption yr">{e.year}</span>
                 <div>
                   <p set:html={e.html} />
                   {e.links && (
-                    <p class="links">
+                    <p class="links caption">
                       {e.links.map((u) => <a href={u}>{short(u)}</a>)}
                     </p>
                   )}
@@ -75,42 +86,35 @@ const total = groups.reduce((n, g) => n + g.entries.length, 0);
         </section>
       ))}
 
-      <section class="group">
-        <h3>Talk: Swarm Intelligence</h3>
+      <section class="section" id="swarm-intelligence" aria-labelledby="swarm-h">
+        <h2 id="swarm-h"><span class="num">{String(groups.length + 3).padStart(2, '0')}</span>Talk: Swarm Intelligence</h2>
         <p><a href="https://figshare.com/articles/presentation/Swarm_Intelligence/16910104">View the slides on figshare</a></p>
       </section>
-    </section>
 
-    <p class="footnote muted" id="fn1">
-      <sup>1</sup> R. Dawkins responds to the question of “<a href="https://youtu.be/O3v2m4_NHhA">How do you justify the scientific method?</a>”, I think he was referring to the famous <a href="https://xkcd.com/54/">XKCD comic</a>. <a href="#fnref1" aria-label="Back to quote">↩</a>
-    </p>
+      <p class="footnote caption muted" id="fn1">
+        <sup>1</sup> R. Dawkins responds to the question of “<a href="https://youtu.be/O3v2m4_NHhA">How do you justify the scientific method?</a>”, I think he was referring to the famous <a href="https://xkcd.com/54/">XKCD comic</a>. <a href="#fnref1" aria-label="Back to quote">↩</a>
+      </p>
+    </div>
   </div>
 </Base>
 
 <style>
-  .quote { margin: 1.5rem 0 0; }
-  .quote p { margin: 0; font-family: var(--serif); font-size: clamp(1.4rem, 2.6vw, 2rem); font-style: italic; color: var(--field-ink); }
-  .quote footer { margin-top: 0.4rem; color: var(--field-ink-2); }
+  .quote { margin: 0 0 1rem; }
+  .quote p { margin: 0; }
+  .quote footer { font-family: var(--sans); font-style: normal; color: var(--ink-3); margin-top: 0.5rem; }
   .quote sup a { text-decoration: none; }
-  .domains { list-style: none; padding: 0; margin: clamp(2rem, 5vw, 3rem) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .domains li { border: 1px solid var(--field-line); border-radius: 10px; padding: 1.25rem; background: rgba(255, 255, 255, 0.06); }
-  .domains h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 800; font-stretch: 112%; }
-  .domains p { margin: 0; color: var(--field-ink-2); line-height: 1.45; }
-  .block { padding-top: clamp(2.5rem, 6vw, 4rem); }
-  .statement { columns: 2 22rem; column-gap: 3.5rem; max-width: none; }
-  .statement p { margin: 0 0 1em; break-inside: avoid; }
-  .chip { text-decoration: none; }
-  .group { margin-top: 2.5rem; }
-  .group h3 { margin: 0 0 0.5rem; font-size: 1.35rem; font-weight: 800; }
-  .works { list-style: none; padding: 0; margin: 0; }
-  .works li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1.25rem; padding: 0.9rem 0; border-top: 1px solid var(--line); }
-  .works p { margin: 0; max-width: 54rem; font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; }
-  .yr { font-weight: 800; color: var(--link); font-variant-numeric: tabular-nums; }
-  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.35rem !important; font-family: var(--sans) !important; }
-  .links a { font-size: 0.85rem; overflow-wrap: anywhere; }
-  .footnote { margin-top: 4rem; font-size: 0.9rem; max-width: 48rem; }
-  @media (max-width: 54rem) {
-    .domains { grid-template-columns: 1fr; }
-    .works li { grid-template-columns: 1fr; gap: 0.2rem; }
-  }
+  .domains { margin: 0; border-top: 1px solid var(--line); }
+  .domains div { display: grid; gap: 0.25rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 40rem) { .domains div { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--gutter); } }
+  .domains dt { font-weight: 600; }
+  .domains dd { margin: 0; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.5; }
+  .count { font-size: 0.8125rem; font-weight: 400; color: var(--ink-3); letter-spacing: 0.01em; vertical-align: 0.6em; }
+  .works { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .works li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.2rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 40rem) { .works li { grid-template-columns: 6rem minmax(0, 1fr); gap: var(--gutter); } }
+  .works p { margin: 0; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.5; }
+  .yr { color: var(--ink-3); padding-top: 0.2rem; font-variant-numeric: tabular-nums; }
+  .works .links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; margin-top: 0.4rem; font-family: var(--sans); }
+  .links a { color: var(--ink-2); overflow-wrap: anywhere; }
+  .footnote { margin-top: 4rem; max-width: 40rem; }
 </style>
