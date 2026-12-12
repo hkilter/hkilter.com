@@ -2,13 +2,16 @@
 import { site } from '../data/site';
 const year = new Date().getUTCFullYear();
 ---
-<footer class="site-footer">
+<footer class="site-footer field">
   <div class="wrap">
-    <p class="label">{site.colophon}</p>
+    <div>
+      <p class="who">{site.title}</p>
+      <p class="muted">Department of Management Information Systems, İzmir Bakırçay University</p>
+      <p class="muted">© {year}</p>
+    </div>
     <ul>
       {site.links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}</a></li>)}
       <li><a href="/rss.xml">RSS</a></li>
     </ul>
-    <p class="label">© {year} H. Kemal İlter</p>
   </div>
 </footer>

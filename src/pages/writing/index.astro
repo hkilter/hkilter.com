@@ -1,23 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostIndex from '../../components/PostIndex.astro';
+import PostList from '../../components/PostList.astro';
 import { allPosts } from '../../lib/posts';
 const posts = await allPosts();
-const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 ---
 <Base title="Writing" description="Essays and notes by H. Kemal İlter on AI, information systems and science.">
-  <div class="wrap">
-    <header class="page-head">
-      <p class="label">Writing · {posts.length} entries</p>
-      <h1>Index</h1>
-      <p class="lede">
-        <i>L'art pour l'art.</i> Here, I share my thoughts, experiences, and insights on a variety of topics.
-      </p>
-    </header>
-    <PostIndex posts={posts} />
-    <p class="label tags">Topics: {tags.join(' · ')}</p>
+  <div class="wrap page-top" slot="top">
+    <h1>Writing</h1>
+    <p class="lede"><i>L'art pour l'art.</i> Here, I share my thoughts, experiences, and insights on a variety of topics.</p>
   </div>
+  <div class="wrap list"><PostList posts={posts} /></div>
 </Base>
-<style>
-  .tags { margin-top: 2rem; }
-</style>
+<style>.list { padding-top: clamp(2rem, 5vw, 3rem); }</style>

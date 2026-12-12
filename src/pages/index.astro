@@ -1,63 +1,65 @@
 ---
 import Base from '../layouts/Base.astro';
-import LightLine from '../components/LightLine.astro';
-import Mark from '../components/Mark.astro';
-import PostIndex from '../components/PostIndex.astro';
+import PostList from '../components/PostList.astro';
 import { allPosts } from '../lib/posts';
 import { site } from '../data/site';
+import { terms } from '../data/teaching';
+import { groups } from '../data/publications';
 
 const posts = await allPosts();
-const years = new Set(posts.map((p) => p.data.date.getUTCFullYear()));
-const first = Math.min(...years);
-const last = Math.max(...years);
+const now = terms[0];
+const count = (t: string) => groups.find((g) => g.title === t)?.entries.length ?? 0;
+const figures = [
+  { n: posts.length, label: 'pieces of writing', href: '/writing/' },
+  { n: count('Publications'), label: 'publications', href: '/research/#publications' },
+  { n: count('Talks'), label: 'talks', href: '/research/#talks' },
+];
 ---
 <Base>
-  <div class="wrap">
-    <LightLine />
+  <div class="wrap hero" slot="top">
+    <div class="intro">
+      <p class="muted role">{site.role}</p>
+      <h1>H. Kemal<br />İlter</h1>
+      <p class="lede">{site.intro}</p>
+    </div>
+    <aside class="panel" aria-labelledby="now">
+      <h2 id="now">Teaching this term</h2>
+      <p class="muted term">{now.term}</p>
+      <ul>{now.courses.map((c) => <li>{c}</li>)}</ul>
+      <a class="more" href="/teaching/">Teaching</a>
+      <dl class="figures">
+        {figures.map((f) => (
+          <div><dt><a href={f.href}>{f.label}</a></dt><dd>{f.n}</dd></div>
+        ))}
+      </dl>
+    </aside>
+  </div>
 
-    <section class="who" aria-labelledby="who">
-      <div class="who-name">
-        <p class="label">{site.role}</p>
-        <h1 id="who">H. Kemal<br />İlter</h1>
-      </div>
-      <div class="who-text">
-        <p>{site.intro}</p>
-        <figure class="machine">
-          <Mark size="100%" seconds={48} />
-          <figcaption class="label">Fig. 0 — Three gears meshed in a closed loop cannot turn. These do.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <h2 class="section" id="writing">
-      <span>Index of writing</span>
-      <span>{posts.length} entries · {first}–{last}</span>
-    </h2>
-    <PostIndex posts={posts} />
+  <div class="wrap" id="writing">
+    <div class="section-head">
+      <h2>Writing</h2>
+      <p>Essays and notes, newest first. <i>L'art pour l'art.</i></p>
+    </div>
+    <PostList posts={posts} />
   </div>
 </Base>
 
 <style>
-  .who {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: clamp(2rem, 6vw, 6rem);
-    padding-top: clamp(3.5rem, 9vw, 7rem);
-    align-items: end;
-  }
-  .who h1 {
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: clamp(3.6rem, 12vw, 11.5rem);
-    line-height: 0.86;
-    letter-spacing: -0.03em;
-    margin: 1.25rem 0 0;
-  }
-  .who-text p { margin: 0; font-size: 1.125rem; line-height: 1.6; max-width: 34rem; }
-  .machine { margin: 2.5rem 0 0; display: grid; grid-template-columns: 7.5rem 1fr; gap: 1.25rem; align-items: center; }
-  .machine :global(svg) { width: 7.5rem; height: 7.5rem; }
-  .machine figcaption { margin: 0; max-width: 16rem; }
-  @media (max-width: 52rem) {
-    .who { grid-template-columns: 1fr; }
-  }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: end; padding-block: clamp(2.5rem, 8vw, 6rem) clamp(2.5rem, 6vw, 4.5rem); }
+  .role { margin: 0 0 1.25rem; font-size: 0.95rem; }
+  h1 { margin: 0; font-size: clamp(3.4rem, 10.5vw, 9rem); line-height: 0.86; font-weight: 850; font-stretch: 125%; letter-spacing: -0.035em; }
+  .lede { margin: 1.75rem 0 0; max-width: 36rem; font-family: var(--serif); font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; color: var(--field-ink); }
+  .panel { border: 1px solid var(--field-line); border-radius: 10px; padding: 1.5rem 1.5rem 1.25rem; background: rgba(255, 255, 255, 0.06); }
+  .panel h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+  .term { margin: 0.15rem 0 0.75rem; font-size: 0.9rem; }
+  .panel ul { margin: 0; padding: 0; list-style: none; }
+  .panel li { padding: 0.55rem 0; border-top: 1px solid var(--field-line); line-height: 1.35; }
+  .more { display: inline-block; margin-top: 0.6rem; font-size: 0.9rem; font-weight: 600; }
+  .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--field-line); }
+  .figures div { display: flex; flex-direction: column-reverse; }
+  .figures dd { margin: 0; font-size: clamp(2rem, 3.6vw, 2.8rem); font-weight: 800; font-stretch: 118%; line-height: 1; }
+  .figures dt { margin-top: 0.35rem; font-size: 0.85rem; line-height: 1.25; }
+  .figures a { color: var(--field-ink-2); text-decoration: none; }
+  .figures a:hover { color: var(--field-ink); text-decoration: underline; }
+  @media (max-width: 56rem) { .hero { grid-template-columns: 1fr; align-items: start; } }
 </style>

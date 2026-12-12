@@ -29,49 +29,46 @@ const timeline = [
 ];
 ---
 <Base title="Bio" description="Background and career of H. Kemal İlter, in English, French and Turkish.">
-  <div class="wrap">
-    <header class="page-head">
-      <p class="label">Prof. Dr. · Department of Management Information Systems · İzmir Bakırçay University</p>
-      <h1>Bio</h1>
-    </header>
+  <div class="wrap page-top" slot="top">
+    <h1>Bio</h1>
+    <p class="lede">Prof. Dr. in the Department of Management Information Systems at İzmir Bakırçay University. In English, French and Turkish.</p>
+  </div>
 
-    <div class="bio-grid">
-      <div class="bios">
-        <nav class="langs label" aria-label="Language">
-          {bios.map((b) => <a href={`#${b.id}`} hreflang={b.lang}>{b.label}</a>)}
-        </nav>
-        {bios.map((b) => (
-          <section id={b.id} class="bio-lang prose" lang={b.lang} aria-label={b.label}>
-            <p>{b.text}</p>
-          </section>
-        ))}
-      </div>
-
-      <aside class="timeline" aria-labelledby="tl">
-        <h2 class="label" id="tl">Career</h2>
-        <ol>
-          {timeline.map(([when, what]) => (
-            <li><span class="mono when">{when}</span><span>{what}</span></li>
-          ))}
-        </ol>
-      </aside>
+  <div class="wrap bio-grid">
+    <div class="bios">
+      <nav class="chips" aria-label="Language">
+        {bios.map((b) => <a class="chip" href={`#${b.id}`} hreflang={b.lang}>{b.label}</a>)}
+      </nav>
+      {bios.map((b) => (
+        <section id={b.id} class="bio-lang prose" lang={b.lang} aria-label={b.label}>
+          <p>{b.text}</p>
+        </section>
+      ))}
     </div>
+
+    <aside class="timeline" aria-labelledby="tl">
+      <h2 id="tl">Career</h2>
+      <ol>
+        {timeline.map(([when, what]) => (
+          <li><span class="when">{when}</span><span>{what}</span></li>
+        ))}
+      </ol>
+    </aside>
   </div>
 </Base>
 
 <style>
-  .bio-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-  .langs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--ink); padding-bottom: 0.8rem; margin-bottom: 1.75rem; }
-  .langs a { text-decoration: none; }
-  .langs a:hover { color: var(--ink); text-decoration: underline; }
+  .bio-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); gap: clamp(2rem, 6vw, 5rem); align-items: start; padding-top: clamp(2rem, 5vw, 3rem); }
+  .chips { margin-bottom: 1.75rem; }
+  .chip { text-decoration: none; }
   .bio-lang { display: none; }
   .bio-lang:target { display: block; }
   .bios:not(:has(.bio-lang:target)) #en { display: block; }
-  .bio-lang p { margin: 0; font-size: 1.2rem; line-height: 1.7; }
-  .bio-lang p::first-line { font-weight: 600; }
-  .timeline h2 { margin: 0 0 0.8rem; border-bottom: 1px solid var(--ink); padding-bottom: 0.8rem; }
+  .bio-lang p { margin: 0; }
+  .timeline { background: var(--soft); border-radius: 10px; padding: 1.5rem; }
+  .timeline h2 { margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 750; }
   .timeline ol { list-style: none; margin: 0; padding: 0; }
-  .timeline li { display: grid; gap: 0.2rem; padding: 0.8rem 0; border-bottom: 1px solid var(--hair); font-size: 0.95rem; line-height: 1.4; }
-  .when { font-size: 0.75rem; color: var(--ink-2); }
-  @media (max-width: 52rem) { .bio-grid { grid-template-columns: 1fr; } }
+  .timeline li { display: grid; gap: 0.15rem; padding: 0.8rem 0; border-top: 1px solid var(--line); font-size: 0.95rem; line-height: 1.4; }
+  .when { font-weight: 750; color: var(--link); font-variant-numeric: tabular-nums; }
+  @media (max-width: 54rem) { .bio-grid { grid-template-columns: 1fr; } }
 </style>

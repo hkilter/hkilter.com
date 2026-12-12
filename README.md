@@ -15,8 +15,8 @@ npm run preview   # serves dist/
 
 - `src/content/posts/` holds the writings, one Markdown file each. The front matter gives `title`, `date`, `tags`, `lang` (`en`, `tr` or `fr`), `description` and `words`. Set `draft: true` to keep a post off the site.
 - `src/pages/` holds the pages: the index of writing (home and `/writing/`), each post, Bio, Research, Teaching, RSS and 404.
-- `src/data/site.ts` holds the name, the short introduction, the links and the navigation. `src/data/publications.ts` holds the lists on the Research page.
-- `src/components/LightLine.astro` is the speed-of-light line on the home page. `src/components/Mark.astro` and `src/lib/gears.ts` draw the impossible machine, three meshed gears in a closed loop that turn anyway.
+- `src/data/site.ts` holds the name, the short introduction, the links and the navigation. `src/data/publications.ts` holds the lists on the Research page, and `src/data/teaching.ts` the courses, notes and readings on the Teaching page (the home page shows the current term from it).
+- `src/styles/global.css` holds the look: a cobalt band at the top and bottom of every page over white paper, Archivo for headings and Source Serif 4 for reading, one orange accent, and a dark version that follows the visitor's system setting. `src/components/PostList.astro` is the list of writing with its language and topic filters.
 - `notion-export/posts/` keeps the raw Notion export the posts were made from.
 
 ## Bringing posts over from Notion again
@@ -32,5 +32,3 @@ Images could not be downloaded from Notion. A figure the converter could not fin
 1. In the repository's Settings, Pages, set the source to GitHub Actions.
 2. Point the domain at GitHub Pages: `A` records for `hkilter.com` to 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153, and a `CNAME` record for `www` to `hkilter.github.io`.
 3. `public/CNAME` already holds `hkilter.com`. Once the certificate is issued, tick Enforce HTTPS.
-
-`scripts/favicon.mjs` redraws `public/favicon.svg` from the same gears (`node --experimental-strip-types scripts/favicon.mjs`).

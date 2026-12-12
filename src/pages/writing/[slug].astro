@@ -16,48 +16,42 @@ const { Content } = await render(post);
 const d = post.data;
 const hasMath = /\$[^$\n]+\$|\$\$/.test(post.body ?? '');
 const t = d.lang === 'tr'
-  ? { back: '← Dizin', min: 'dk okuma', newer: 'Daha yeni', older: 'Daha eski' }
-  : { back: '← Index', min: 'min read', newer: 'Newer', older: 'Older' };
+  ? { back: 'Tüm yazılar', min: 'dakika', newer: 'Daha yeni', older: 'Daha eski' }
+  : { back: 'All writing', min: 'min read', newer: 'Newer', older: 'Older' };
 ---
 <Base title={d.title} description={d.description} lang={d.lang} type="article" math={hasMath}>
-  <article class="wrap post">
-    <header class="post-head">
-      <a class="label back" href="/#writing">{t.back}</a>
-      <h1>{d.title}</h1>
-      <p class="label meta">
-        <time datetime={d.date.toISOString()}>{longDate(d.date, d.lang)}</time>
-        <span>{minutes(d.words)} {t.min}</span>
-        {d.tags.map((tag) => <span>{tag}</span>)}
-      </p>
-    </header>
+  <header class="wrap post-top" slot="top">
+    <a class="back" href="/writing/">{t.back}</a>
+    <h1>{d.title}</h1>
+    <p class="meta muted">
+      <time datetime={d.date.toISOString()}>{longDate(d.date, d.lang)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{minutes(d.words)} {t.min}</span>
+      {d.tags.map((tag) => <><span aria-hidden="true">·</span><span>{tag}</span></>)}
+    </p>
+  </header>
+  <article class="wrap body">
     <div class="prose" lang={d.lang}>
       <Content />
     </div>
     <nav class="pager" aria-label="More writing">
-      {newer ? <a href={`/writing/${newer.id}/`}><span class="label">{t.newer}</span><span class="pt">{newer.data.title}</span></a> : <span />}
-      {older ? <a href={`/writing/${older.id}/`} class="older"><span class="label">{t.older}</span><span class="pt">{older.data.title}</span></a> : <span />}
+      {newer && <a href={`/writing/${newer.id}/`}><span class="muted">{t.newer}</span><span class="pt">{newer.data.title}</span></a>}
+      {older && <a href={`/writing/${older.id}/`} class="older"><span class="muted">{t.older}</span><span class="pt">{older.data.title}</span></a>}
     </nav>
   </article>
 </Base>
 
 <style>
-  .post-head { padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(2rem, 5vw, 3.5rem); border-bottom: 1px solid var(--ink); margin-bottom: clamp(2rem, 5vw, 3.5rem); }
-  .back { text-decoration: none; }
-  .back:hover { color: var(--ink); }
-  .post-head h1 {
-    font-family: var(--serif); font-weight: 400;
-    font-size: clamp(2.4rem, 6.4vw, 5.6rem); line-height: 0.98; letter-spacing: -0.02em;
-    margin: 1.5rem 0 0; max-width: 18ch;
-  }
-  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 1.75rem 0 0; }
-  .prose { margin-left: clamp(0rem, 12vw, 11rem); }
-  .pager {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
-    margin-top: 5rem; border-top: 1px solid var(--ink); padding-top: 1.25rem;
-  }
-  .pager a { text-decoration: none; display: grid; gap: 0.4rem; }
+  .post-top { padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3.5rem); }
+  .post-top .back { font-weight: 600; font-size: 0.95rem; text-decoration: none; border-bottom: 2px solid var(--field-ink-2); }
+  .post-top .back:hover { border-bottom-color: var(--accent); }
+  .post-top h1 { margin: 1.25rem 0 0; max-width: 24ch; font-size: clamp(2.1rem, 5.2vw, 4.2rem); line-height: 1.02; font-weight: 800; font-stretch: 112%; letter-spacing: -0.025em; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; margin: 1.25rem 0 0; }
+  .body { padding-top: clamp(2rem, 5vw, 3.5rem); }
+  .body .prose { margin-inline: auto; }
+  .pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; max-width: 42rem; margin: 4.5rem auto 0; }
+  .pager a { display: grid; gap: 0.35rem; padding: 1.1rem 1.25rem; border-radius: 10px; background: var(--soft); text-decoration: none; color: var(--ink); }
+  .pager a:hover { outline: 2px solid var(--link); }
   .pager .older { text-align: right; }
-  .pager .pt { font-family: var(--serif); font-size: 1.4rem; line-height: 1.15; }
-  .pager a:hover .pt { text-decoration: underline; text-decoration-thickness: 1px; }
-  @media (max-width: 52rem) { .prose { margin-left: 0; } }
+  .pager .pt { font-weight: 650; line-height: 1.25; }
 </style>

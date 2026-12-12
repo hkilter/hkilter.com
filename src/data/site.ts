@@ -15,7 +15,7 @@ export const site = {
     { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=ukW_8fIAAAAJ&hl=en' },
   ],
   nav: [
-    { label: 'Index', href: '/' },
+    { label: 'Writing', href: '/writing/' },
     { label: 'Bio', href: '/bio/' },
     { label: 'Research', href: '/research/' },
     { label: 'Teaching', href: '/teaching/' },
