@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Contents from '../../components/Contents.astro';
+import { allPosts, longDate, minutes } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const d = post.data;
+const hasMath = /\$[^$\n]+\$|\$\$/.test(post.body ?? '');
+const tr = d.lang === 'tr';
+const t = tr
+  ? { min: 'dakika okuma', newer: 'Daha yeni', older: 'Daha eski', all: 'Tüm yazılar', contents: 'İçindekiler', writing: 'Yazı' }
+  : { min: 'min read', newer: 'Newer', older: 'Older', all: 'All writing', contents: 'Contents', writing: 'Writing' };
+const langName: Record<string, string> = { en: 'English', tr: 'Türkçe', fr: 'Français' };
+
+const at = (n: number) => headings.filter((h) => h.depth === n).length;
+const depth = at(2) >= 2 ? 2 : 3;
+const toc = headings.filter((h) => h.depth === depth).map((h) => ({ id: h.slug, text: h.text }));
+const year = d.date.getUTCFullYear();
+---
+<Base title={d.title} description={d.description} lang={d.lang} type="article" math={hasMath}>
+  <Hero
+    title={d.title}
+    lead={d.description}
+    leadLang={d.lang}
+    pills={[
+      { text: longDate(d.date, d.lang) },
+      { text: `${minutes(d.words)} ${t.min}` },
+      { text: langName[d.lang] },
+      ...d.tags.map((x) => ({ text: x })),
+    ]}
+  />
+  <div class="container band section">
+    <div class="rail">
+      <div class="sticky">
+        <span class="index">{year}.</span>
+        <p class="meta"><a href="/writing/">← {t.all}</a></p>
+        {toc.length >= 2 && <Contents items={toc} label={t.contents} />}
+      </div>
+    </div>
+    <article class="content">
+      <div class="prose" lang={d.lang}>
+        <Content />
+      </div>
+    </article>
+  </div>
+  <nav class="container band" aria-label="More writing">
+    <div class="pager">
+      {newer ? <a href={`/writing/${newer.id}/`} hreflang={newer.data.lang}><span class="meta">← {t.newer}</span><span class="pt">{newer.data.title}</span></a> : <span />}
+      {older && <a href={`/writing/${older.id}/`} hreflang={older.data.lang} class="older"><span class="meta">{t.older} →</span><span class="pt">{older.data.title}</span></a>}
+    </div>
+  </nav>
+</Base>

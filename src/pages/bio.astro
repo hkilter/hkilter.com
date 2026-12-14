@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+// Copied as written from the Notion "Bio" page (English, French, Turkish).
+const bios = [
+  {
+    id: 'en', lang: 'en', label: 'English',
+    text: `Prof. Dr. H. Kemal İlter earned his bachelor's degree in Mining Engineering, specializing in rock mechanics, from Middle East Technical University in 1993. He completed his master's degree in Business Administration, focusing on quantitative methods, from Gazi University in 1998 with a thesis on "Queueing Models." He obtained his PhD in production management from the same university in 2004 with a thesis on "Enterprise Resource Planning and E-Business Integration." From 1995 to 2000, he worked as a research assistant at Gazi University in the Business Administration Department. He served as a faculty member at Başkent University in the Business Administration Department from 2000 to 2011, and at Ankara Yıldırım Beyazıt University in the Management Information Systems Department from 2011 to 2021. Additionally, he was a post-doctoral researcher and faculty member at Concordia University in the Department of Industrial and Mechanical Engineering between 2011–2016 and 2019–2021. Since 2021, he has been a faculty member at İzmir Bakırçay University in the Management Information Systems Department. His research interests include interdisciplinary studies such as response surfaces, evolutionary algorithms, and swarm intelligence, as well as decision processes, information systems, complexity in production systems, supply chain management, and simulation. With numerous national and international publications, Dr. İlter has recently focused on artificial intelligence, human-machine interaction, information theory, and neuroscience. He has taught courses at undergraduate, master's, and doctoral levels in engineering, business administration, and information systems at various universities worldwide and has been involved in professional training programs and consulting processes.`,
+  },
+  {
+    id: 'fr', lang: 'fr', label: 'Français',
+    text: `Prof. Dr. H. Kemal İlter a obtenu sa licence en génie minier, avec une spécialisation en mécanique des roches, à l’Université technique du Moyen-Orient en 1993. Il a complété son master en administration des affaires, en se concentrant sur les méthodes quantitatives, à l’Université Gazi en 1998 avec une thèse sur les «Modèles de files d’attente». Il a obtenu son doctorat en gestion de la production de la même université en 2004 avec une thèse sur «Planification des ressources d’entreprise et intégration du commerce électronique». De 1995 à 2000, il a travaillé comme assistant de recherche à l’Université Gazi dans le département d’administration des affaires. Il a été enseignant-chercheur à l’Université Başkent dans le département d’administration des affaires de 2000 à 2011, et à l’Université Ankara Yıldırım Beyazıt dans le département des systèmes d’information de gestion de 2011 à 2021. De plus, il a été chercheur postdoctoral et enseignant-chercheur à l’Université Concordia dans le département de génie industriel et mécanique entre 2011–2016 et 2019–2021. Depuis 2021, il est enseignant-chercheur à l’Université İzmir Bakırçay dans le département des systèmes d’information de gestion. Ses intérêts de recherche incluent des études interdisciplinaires telles que les surfaces de réponse, les algorithmes évolutionnaires et l’intelligence en essaim, ainsi que les processus de décision, les systèmes d’information, la complexité dans les systèmes de production, la gestion de la chaîne d’approvisionnement et la simulation. Avec de nombreuses publications nationales et internationales, Dr. İlter s’est récemment concentré sur l’intelligence artificielle, l’interaction homme-machine, la théorie de l’information et les neurosciences. Il a enseigné des cours au niveau licence, master et doctorat en génie, en administration des affaires et en systèmes d’information dans diverses universités à travers le monde et a participé à des programmes de formation professionnelle et à des processus de conseil.`,
+  },
+  {
+    id: 'tr', lang: 'tr', label: 'Türkçe',
+    text: `Lisans derecesini Orta Doğu Teknik Üniversitesi'nde 1993'de kaya mekaniği alanında Maden Mühendisliği Bölümü'nden, yüksek lisansını 1998'de Gazi Üniversitesi İşletme Bölümü'nde sayısal yöntemler alanında ‘Bekleme Hattı Modelleri’ konusundaki teziyle İşletme Bölümü'nden, doktorasını 2004'de aynı üniversite ve bölümde üretim yönetimi alanında ‘Kurumsal Kaynak Planlaması ve E-İş Entegrasyonu’ konusundaki teziyle almıştır. 1995-2000 arasında Gazi Üniversitesi İşletme Bölümü'nde araştırma görevlisi olarak çalışan Dr. İlter, 2000-2011 arasında Başkent Üniversitesi İşletme Bölümü'nde, 2011-2021 arasında Ankara Yıldırım Beyazıt Üniversitesi Yönetim Bilişim Sistemleri Bölümü'nde öğretim üyesi olarak bulunmuş, ayrıca 2011-2016 ve 2019-2021 arasında Concordia University Department of Industrial and Mechanical Engineering'de doktora sonrası araştırmacı ve öğretim üyesi olarak çalışmıştır. 2021'den bu yana İzmir Bakırçay Üniversitesi Yönetim Bilişim Sistemleri Bölümü'nde öğretim üyesi olarak görev alan Prof. Dr. H. Kemal İlter, uyum yüzeyleri, evrimsel algoritmalar, sürü zekası gibi disiplinlerarası çalışmaların yanısıra karar süreçleri, bilişim sistemleri, üretim sistemlerinde karmaşıklık, tedarik zinciri yönetimi ve simülasyon gibi konulara odaklanmaktadır. Ulusal ve uluslararası yayımlanmış çok sayıda çalışması bulunan Dr. İlter, son dönemde yapay zeka, insan-makine etkileşimi, bilişim teorisi ve nörobilim alanlarına yönelmiştir. Ulusal ve uluslararası çeşitli üniversitelerde mühendislik, işletmecilik ve bilişim sistemleri alanlarında lisans, yüksek lisans ve doktora düzeylerinde dersler vermiş, ayrıca profesyonel eğitim programlarında ve danışmanlık süreçlerinde yer almıştır.`,
+  },
+];
+
+// Career, as stated in the biography above.
+const timeline = [
+  ['1993', 'B.Sc. Mining Engineering (rock mechanics), Middle East Technical University'],
+  ['1995–2000', 'Research assistant, Business Administration, Gazi University'],
+  ['1998', 'M.B.A. (quantitative methods), Gazi University — thesis: “Queueing Models”'],
+  ['2000–2011', 'Faculty member, Business Administration, Başkent University'],
+  ['2004', 'Ph.D. Production management, Gazi University — thesis: “Enterprise Resource Planning and E-Business Integration”'],
+  ['2011–2021', 'Faculty member, Management Information Systems, Ankara Yıldırım Beyazıt University'],
+  ['2011–2016, 2019–2021', 'Post-doctoral researcher and faculty member, Industrial and Mechanical Engineering, Concordia University'],
+  ['2021–', 'Faculty member, Management Information Systems, İzmir Bakırçay University'],
+];
+---
+<Base title="Bio" description="Background and career of H. Kemal İlter, in English, French and Turkish.">
+  <Hero
+    title="Bio"
+    lead="H. Kemal İlter"
+    pills={[
+      { text: 'Professor' },
+      { text: 'Management Information Systems' },
+      { text: 'İzmir Bakırçay University' },
+      ...bios.map((b) => ({ text: b.label, href: `#${b.id}`, lang: b.lang })),
+    ]}
+  />
+  {bios.map((b, i) => (
+    <section class="container band section" id={b.id} aria-labelledby={`${b.id}-h`}>
+      <div class="rail">
+        <span class="index">{String(i + 1).padStart(2, '0')}.</span>
+        <h2 id={`${b.id}-h`} lang={b.lang}>{b.label}</h2>
+      </div>
+      <div class="content prose" lang={b.lang}>
+        <p>{b.text}</p>
+      </div>
+    </section>
+  ))}
+  <section class="container band section" id="career" aria-labelledby="career-h">
+    <div class="rail">
+      <span class="index">{String(bios.length + 1).padStart(2, '0')}.</span>
+      <h2 id="career-h">Career</h2>
+      <p class="meta">As stated in the biography above.</p>
+    </div>
+    <div class="content">
+      <ol class="ruled">
+        {timeline.map(([when, what]) => (
+          <li class="row"><span class="meta">{when}</span><p>{what}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>

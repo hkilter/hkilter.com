@@ -1,0 +1,23 @@
+---
+import { site } from '../data/site';
+const year = new Date().getUTCFullYear();
+---
+<footer class="band">
+  <div class="container site-footer">
+    <div class="who">
+      <span class="meta">{site.title}</span>
+      <span class="meta">Department of Management Information Systems, İzmir Bakırçay University</span>
+      <span class="meta">© {year} {site.name}</span>
+    </div>
+    <nav aria-label="Pages">
+      <ul class="meta">
+        <li><a href="/">Home</a></li>
+        {site.nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+      <ul class="meta">
+        {site.links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</footer>

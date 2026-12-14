@@ -1,0 +1,19 @@
+---
+// Page hero: the title, an optional lead, then pills (and anything else in the slot).
+export interface Pill { text: string; href?: string; lang?: string }
+interface Props { title: string; lead?: string; leadLang?: string; over?: string; pills?: Pill[] }
+const { title, lead, leadLang, over, pills = [] } = Astro.props;
+---
+<header class="container hero">
+  {over && <span class="meta over">{over}</span>}
+  <h1>{title}</h1>
+  {lead && <p class="lead" lang={leadLang}>{lead}</p>}
+  {pills.length > 0 && (
+    <ul class="pills">
+      {pills.map((p) => (
+        <li>{p.href ? <a class="pill" href={p.href} lang={p.lang}>{p.text}</a> : <span class="pill" lang={p.lang}>{p.text}</span>}</li>
+      ))}
+    </ul>
+  )}
+  <slot />
+</header>

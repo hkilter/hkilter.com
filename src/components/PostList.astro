@@ -1,0 +1,106 @@
+---
+// The writing list as one 3/9 section: the index, title and filters in the rail,
+// entries by year in the content column.
+import type { Post } from '../lib/posts';
+import { minutes } from '../lib/posts';
+
+interface Props { posts: Post[]; title: string; index?: string; note?: string; id?: string }
+const { posts, title, index, note, id } = Astro.props;
+
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))].sort((a, b) => b - a);
+const tagCount = new Map<string, number>();
+posts.forEach((p) => p.data.tags.forEach((t) => tagCount.set(t, (tagCount.get(t) ?? 0) + 1)));
+const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]);
+const langCount = new Map<string, number>();
+posts.forEach((p) => langCount.set(p.data.lang, (langCount.get(p.data.lang) ?? 0) + 1));
+const langName: Record<string, string> = { en: 'English', tr: 'Türkçe', fr: 'Français' };
+const day = (d: Date, lang: string) =>
+  d.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+<section class="container band section" id={id} data-post-list>
+  <div class="rail">
+    <div class="sticky">
+      {index && <span class="index">{index}</span>}
+      <h2>{title}</h2>
+      {note && <p class="meta">{note}</p>}
+      <div role="group" aria-label="Filter writing">
+        <ul class="rail-list">
+          <li><button type="button" data-filter="all" aria-pressed="true">All writing<span class="meta">{posts.length}</span></button></li>
+        </ul>
+        {langCount.size > 1 && (
+          <div class="rail-group">
+            <span class="meta">Language</span>
+            <ul class="rail-list">
+              {[...langCount].map(([l, n]) => (
+                <li><button type="button" data-filter={`lang:${l}`} aria-pressed="false">{langName[l] ?? l}<span class="meta">{n}</span></button></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="rail-group">
+          <span class="meta">Topics</span>
+          <ul class="rail-list">
+            {tags.map(([t, n]) => (
+              <li><button type="button" data-filter={`tag:${t}`} aria-pressed="false">{t}<span class="meta">{n}</span></button></li>
+            ))}
+          </ul>
+        </div>
+        <p class="meta count" aria-live="polite" data-count></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    {years.map((y) => (
+      <div class="year" data-year>
+        <h3>{y}</h3>
+        <ol class="ruled">
+          {posts.filter((p) => p.data.date.getUTCFullYear() === y).map((p) => (
+            <li class="entry" data-lang={p.data.lang} data-tags={p.data.tags.join('|')}>
+              <div class="row">
+                <time class="meta" datetime={p.data.date.toISOString()}>{day(p.data.date, p.data.lang)}</time>
+                <div>
+                  <a class="t" href={`/writing/${p.id}/`} hreflang={p.data.lang}>{p.data.title}</a>
+                  {p.data.description && <p class="d" lang={p.data.lang}>{p.data.description}</p>}
+                  <div class="tags">
+                    {p.data.lang !== 'en' && <span class="badge secondary">{langName[p.data.lang]}</span>}
+                    {p.data.tags.map((t) => <span class="badge">{t}</span>)}
+                    <span class="meta">{minutes(p.data.words)} min read</span>
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>('[data-post-list]')) {
+    const buttons = [...list.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...list.querySelectorAll<HTMLElement>('li[data-lang]')];
+    const years = [...list.querySelectorAll<HTMLElement>('[data-year]')];
+    const count = list.querySelector<HTMLElement>('[data-count]');
+    const apply = (f: string) => {
+      let n = 0;
+      for (const li of items) {
+        const ok = f === 'all'
+          || (f.startsWith('lang:') && li.dataset.lang === f.slice(5))
+          || (f.startsWith('tag:') && (li.dataset.tags ?? '').split('|').includes(f.slice(4)));
+        li.hidden = !ok;
+        if (ok) n++;
+      }
+      for (const y of years) y.hidden = !y.querySelector('li:not([hidden])');
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === f));
+      if (count) count.textContent = f === 'all' ? '' : `Showing ${n} of ${items.length}`;
+    };
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.filter ?? 'all'));
+  }
+</script>
+
+<style>
+  .year[hidden], .entry[hidden] { display: none; }
+  .count { margin: var(--space-md) 0 0; min-height: 1rem; }
+</style>

@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Contents from '../components/Contents.astro';
+import { groups } from '../data/publications';
+
+// Research domains and statement: copied from the Notion Home and
+// "Statement of Research" pages.
+const domains = [
+  ['Operations Management', 'Supply chain management and the complexity of operations.'],
+  ['Operations Research', 'Decision processes, queuing systems, and simulation.'],
+  ['Information Systems', 'Knowledge management, artificial agents, and the theoretical foundations of information.'],
+];
+
+const statement = [
+  'As an interdisciplinary researcher, my mission is to leverage socio-technical approaches to understand and enhance business environments, thereby creating societal value. My work straddles the intersection of information systems, operations management, and operations research, with a particular focus on conceptual frameworks and their practical simulation.',
+  'One of my core projects is the copyrighted Multi-Layer Ontological Model for Supply Chain Systems (SCOM©). This project aims to develop an intricate supply chain blueprint to optimize its planning, management, and regulation. It is especially critical for supply chains with specific needs, such as those that require heightened security, speed, or particular supplier involvement. The project comprises three stages, each with distinct outcomes and tools. I am currently working on the second stage and plan to complete the third stage in the coming years, incorporating enhancements such as history and geographical information layers.',
+  'In addition to my work on SCOM, I draw inspiration from evolutionary biology and theoretical physics. Concepts such as the fitness landscape from evolutionary biology and gravity from theoretical physics have guided my analyses of strategic decision-making processes, firm performance, and industry influence. I plan to continue exploring natural phenomena to elucidate real-world business environments.',
+  'Regarding information systems and technologies, I am in the planning stages of a project addressing the global cost of information resources and managing computational waste. I also have several working papers that delve into the relationship between culture and information systems. Looking forward, I aim to explore the tracking possibilities of a product at the micro-level and the potential for creating a new informational state of matter.',
+  'As our society becomes more space-oriented, I believe interplanetary supply chain management will become a critical field of study. New considerations such as time constraints, environmental factors, operational complexity, and the cost of gravity will necessitate innovative approaches. I am preparing to delve into this topic in the next decade, with various preliminary ideas and articles already in development.',
+  'Finally, I advocate for the establishment of a business simulation lab to facilitate quantitative research on complex human decision-making. This lab would provide a controlled environment to simulate entities from agents to markets and economies, test complex theories, and foster innovation in problem-solving and business model development. My goal is to contribute to the establishment of such a lab in the near future.',
+  'In summary, my research endeavors are multi-faceted and forward-thinking, encompassing a wide range of topics from supply chain ontology to interplanetary supply chains. I am committed to furthering our understanding of business environments and contributing valuable insights to the field.',
+];
+
+const short = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/^doi\.org\//, 'doi:');
+const total = groups.reduce((n, g) => n + g.entries.length, 0);
+const slug = (t: string) => t.toLowerCase().replace(/\s+/g, '-');
+const toc = [
+  { id: 'domains', text: 'Domains' },
+  { id: 'statement', text: 'Statement of research' },
+  ...groups.map((g) => ({ id: slug(g.title), text: g.title })),
+  { id: 'swarm-intelligence', text: 'Talk: Swarm Intelligence' },
+];
+---
+<Base title="Research" description="Research domains, statement of research, publications and talks of H. Kemal İlter.">
+  <Hero
+    title="Research"
+    lead="Statement and works"
+    pills={[
+      ...groups.slice(0, 3).map((g) => ({ text: `${g.title}: ${g.entries.length}`, href: `#${slug(g.title)}` })),
+      { text: `In all: ${total} entries` },
+    ]}
+  />
+
+  <section class="container band section" id="domains" aria-labelledby="domains-h">
+    <div class="rail">
+      <div class="sticky">
+        <span class="index">01.</span>
+        <h2 id="domains-h">Domains</h2>
+        <Contents items={toc} />
+      </div>
+    </div>
+    <div class="content">
+      <blockquote class="callout quote">
+        <p>“Science works, bitches!”</p>
+        <p class="meta">Richard Dawkins<sup><a href="#fn1" id="fnref1">1</a></sup></p>
+      </blockquote>
+      <ul class="ruled">
+        {domains.map(([t, d]) => (
+          <li class="row domain"><h3>{t}</h3><p>{d}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container band section" id="statement" aria-labelledby="statement-h">
+    <div class="rail">
+      <span class="index">02.</span>
+      <h2 id="statement-h">Statement of research</h2>
+    </div>
+    <div class="content prose">
+      {statement.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  {groups.map((g, i) => (
+    <section class="container band section" id={slug(g.title)} aria-labelledby={`${slug(g.title)}-h`}>
+      <div class="rail">
+        <span class="index">{String(i + 3).padStart(2, '0')}.</span>
+        <h2 id={`${slug(g.title)}-h`}>{g.title}</h2>
+        <p class="meta">{g.entries.length} entries</p>
+      </div>
+      <div class="content">
+        <ol class="ruled works">
+          {g.entries.map((e) => (
+            <li class="row">
+              <span class="meta">{e.year}</span>
+              <div>
+                <p set:html={e.html} />
+                {e.links && (
+                  <p class="links meta">
+                    {e.links.map((u) => <a href={u}>{short(u)}</a>)}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+
+  <section class="container band section" id="swarm-intelligence" aria-labelledby="swarm-h">
+    <div class="rail">
+      <span class="index">{String(groups.length + 3).padStart(2, '0')}.</span>
+      <h2 id="swarm-h">Talk: Swarm Intelligence</h2>
+    </div>
+    <div class="content">
+      <p><a href="https://figshare.com/articles/presentation/Swarm_Intelligence/16910104">View the slides on figshare</a></p>
+      <p class="meta footnote" id="fn1">
+        <sup>1</sup> R. Dawkins responds to the question of “<a href="https://youtu.be/O3v2m4_NHhA">How do you justify the scientific method?</a>”, I think he was referring to the famous <a href="https://xkcd.com/54/">XKCD comic</a>. <a href="#fnref1" aria-label="Back to quote">↩</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .quote { margin: 0 0 var(--space-lg); }
+  .quote p:first-child { font-family: var(--font-heading); font-style: italic; font-size: 1.0625rem; }
+  .quote .meta { margin-top: var(--space-sm); }
+  .quote sup a { text-decoration: none; }
+  .domain h3 { margin: 0; }
+  .works .links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); margin-top: var(--space-sm); }
+  .works .links a { color: var(--color-ink-secondary); overflow-wrap: anywhere; }
+  .footnote { margin-top: var(--space-xl); max-width: 60ch; }
+</style>
