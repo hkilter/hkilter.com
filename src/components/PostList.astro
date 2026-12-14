@@ -1,11 +1,11 @@
 ---
-// The writing index: filters in the left column, entries by year in the reading column.
-// Place it inside a .grid.body element.
+// The writing list as one 3/9 section: the index, title and filters in the rail,
+// entries by year in the content column.
 import type { Post } from '../lib/posts';
 import { minutes } from '../lib/posts';
 
-interface Props { posts: Post[]; heading?: string }
-const { posts, heading } = Astro.props;
+interface Props { posts: Post[]; title: string; index?: string; note?: string; id?: string }
+const { posts, title, index, note, id } = Astro.props;
 
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))].sort((a, b) => b - a);
 const tagCount = new Map<string, number>();
@@ -17,57 +17,65 @@ const langName: Record<string, string> = { en: 'English', tr: 'Türkçe', fr: 'F
 const day = (d: Date, lang: string) =>
   d.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 ---
-<div class="post-list" data-post-list style="display:contents">
-  <div class="contents">
-    <div class="sticky filters" role="group" aria-label="Filter writing">
-      <button type="button" data-filter="all" aria-pressed="true">All writing<span class="num">{posts.length}</span></button>
-      {langCount.size > 1 && (
-        <fieldset>
-          <legend class="label">Language</legend>
-          <ul>
-            {[...langCount].map(([l, n]) => (
-              <li><button type="button" data-filter={`lang:${l}`} aria-pressed="false">{langName[l] ?? l}<span class="num">{n}</span></button></li>
+<section class="container band section" id={id} data-post-list>
+  <div class="rail">
+    <div class="sticky">
+      {index && <span class="index">{index}</span>}
+      <h2>{title}</h2>
+      {note && <p class="meta">{note}</p>}
+      <div role="group" aria-label="Filter writing">
+        <ul class="rail-list">
+          <li><button type="button" data-filter="all" aria-pressed="true">All writing<span class="meta">{posts.length}</span></button></li>
+        </ul>
+        {langCount.size > 1 && (
+          <div class="rail-group">
+            <span class="meta">Language</span>
+            <ul class="rail-list">
+              {[...langCount].map(([l, n]) => (
+                <li><button type="button" data-filter={`lang:${l}`} aria-pressed="false">{langName[l] ?? l}<span class="meta">{n}</span></button></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="rail-group">
+          <span class="meta">Topics</span>
+          <ul class="rail-list">
+            {tags.map(([t, n]) => (
+              <li><button type="button" data-filter={`tag:${t}`} aria-pressed="false">{t}<span class="meta">{n}</span></button></li>
             ))}
           </ul>
-        </fieldset>
-      )}
-      <fieldset>
-        <legend class="label">Topics</legend>
-        <ul>
-          {tags.map(([t, n]) => (
-            <li><button type="button" data-filter={`tag:${t}`} aria-pressed="false">{t}<span class="num">{n}</span></button></li>
-          ))}
-        </ul>
-      </fieldset>
-      <p class="label count" aria-live="polite" data-count></p>
+        </div>
+        <p class="meta count" aria-live="polite" data-count></p>
+      </div>
     </div>
   </div>
 
-  <div class="column">
-    {heading && <h2 class="h2">{heading}</h2>}
+  <div class="content">
     {years.map((y) => (
-      <section class="year" data-year>
-        {heading ? <h3>{y}</h3> : <h2>{y}</h2>}
-        <ol class="entries">
+      <div class="year" data-year>
+        <h3>{y}</h3>
+        <ol class="ruled">
           {posts.filter((p) => p.data.date.getUTCFullYear() === y).map((p) => (
             <li class="entry" data-lang={p.data.lang} data-tags={p.data.tags.join('|')}>
-              <time class="caption" datetime={p.data.date.toISOString()}>{day(p.data.date, p.data.lang)}</time>
-              <div>
-                <a class="t" href={`/writing/${p.id}/`} hreflang={p.data.lang}>{p.data.title}</a>
-                {p.data.description && <p class="d" lang={p.data.lang}>{p.data.description}</p>}
-                <p class="m caption">
-                  {p.data.lang !== 'en' && <span>{langName[p.data.lang]}</span>}
-                  {p.data.tags.length > 0 && <span>{p.data.tags.join(', ')}</span>}
-                  <span>{minutes(p.data.words)} min read</span>
-                </p>
+              <div class="row">
+                <time class="meta" datetime={p.data.date.toISOString()}>{day(p.data.date, p.data.lang)}</time>
+                <div>
+                  <a class="t" href={`/writing/${p.id}/`} hreflang={p.data.lang}>{p.data.title}</a>
+                  {p.data.description && <p class="d" lang={p.data.lang}>{p.data.description}</p>}
+                  <div class="tags">
+                    {p.data.lang !== 'en' && <span class="badge secondary">{langName[p.data.lang]}</span>}
+                    {p.data.tags.map((t) => <span class="badge">{t}</span>)}
+                    <span class="meta">{minutes(p.data.words)} min read</span>
+                  </div>
+                </div>
               </div>
             </li>
           ))}
         </ol>
-      </section>
+      </div>
     ))}
   </div>
-</div>
+</section>
 
 <script>
   for (const list of document.querySelectorAll<HTMLElement>('[data-post-list]')) {
@@ -94,6 +102,5 @@ const day = (d: Date, lang: string) =>
 
 <style>
   .year[hidden], .entry[hidden] { display: none; }
-  .count { margin: 0; min-height: 1.25rem; }
-  .filters > button { justify-self: start; }
+  .count { margin: var(--space-md) 0 0; min-height: 1rem; }
 </style>

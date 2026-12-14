@@ -1,27 +1,24 @@
 ---
-// List of the page's sections, kept in view while reading; marks the section in view.
+// The page's sections as a list in the rail; marks the section being read.
 interface Props { items: { id: string; text: string }[]; label?: string }
 const { items, label = 'Contents' } = Astro.props;
 ---
-<nav class="contents" aria-label={label}>
-  <div class="sticky">
-    <ol>
-      {items.map((it) => (
-        <li><a href={`#${it.id}`}>{it.text}</a></li>
-      ))}
-    </ol>
-  </div>
+<nav class="rail-group" aria-label={label} data-contents>
+  <span class="meta">{label}</span>
+  <ol class="rail-list">
+    {items.map((it) => (
+      <li><a href={`#${it.id}`}>{it.text}</a></li>
+    ))}
+  </ol>
 </nav>
 <script>
-  // Mark the contents link for the section being read.
-  const nav = document.querySelector('.contents');
-  const links = nav ? [...nav.querySelectorAll('a[href^="#"]')] : [];
-  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+  const nav = document.querySelector('[data-contents]');
+  const links = nav ? [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')] : [];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter((t): t is HTMLElement => !!t);
   if (targets.length && 'IntersectionObserver' in window) {
-    const seen = new Map();
+    const seen = new Map<Element, boolean>();
     const mark = () => {
-      let current = null;
-      for (const t of targets) if (seen.get(t)) { current = t; break; }
+      const current = targets.find((t) => seen.get(t));
       if (!current) return;
       for (const a of links) {
         if (decodeURIComponent(a.hash.slice(1)) === current.id) a.setAttribute('aria-current', 'location');

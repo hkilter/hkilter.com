@@ -1,7 +1,7 @@
 ---
-import '@fontsource-variable/hanken-grotesk/wght.css';
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -29,8 +29,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name}: writing`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#f8f7f3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1b1a18" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F4F2EB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131B24" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={title ?? site.name} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
@@ -39,6 +39,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:site" content="@hkilter" />
     <meta name="author" content={site.name} />
     {math && <link rel="stylesheet" href="/katex/katex.min.css" />}
+    <script is:inline>
+      // Apply a theme the reader chose before the page paints.
+      try {
+        var t = localStorage.getItem('editorial-parchment-theme');
+        if (t === 'parchment' || t === 'linen' || t === 'night-ink') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

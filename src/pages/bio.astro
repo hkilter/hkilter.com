@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import Contents from '../components/Contents.astro';
+import Hero from '../components/Hero.astro';
 // Copied as written from the Notion "Bio" page (English, French, Turkish).
 const bios = [
   {
@@ -31,46 +30,39 @@ const timeline = [
 ];
 ---
 <Base title="Bio" description="Background and career of H. Kemal İlter, in English, French and Turkish.">
-  <PageHead
-    strong="Bio"
-    span="H. Kemal İlter"
-    details={[
-      { label: 'Position', value: 'Professor' },
-      { label: 'Department', value: 'Management Information Systems' },
-      { label: 'University', value: 'İzmir Bakırçay University' },
-      { label: 'Read in', items: bios.map((b) => ({ text: b.label, href: `#${b.id}` })) },
+  <Hero
+    title="Bio"
+    lead="H. Kemal İlter"
+    pills={[
+      { text: 'Professor' },
+      { text: 'Management Information Systems' },
+      { text: 'İzmir Bakırçay University' },
+      ...bios.map((b) => ({ text: b.label, href: `#${b.id}`, lang: b.lang })),
     ]}
   />
-  <div class="grid body">
-    <Contents items={[...bios.map((b) => ({ id: b.id, text: b.label })), { id: 'career', text: 'Career' }]} />
-    <div class="column">
-      <div class="bios">
-        {bios.map((b) => (
-          <section id={b.id} class="bio-lang prose" lang={b.lang} aria-label={b.label}>
-            <p>{b.text}</p>
-          </section>
-        ))}
+  {bios.map((b, i) => (
+    <section class="container band section" id={b.id} aria-labelledby={`${b.id}-h`}>
+      <div class="rail">
+        <span class="index">{String(i + 1).padStart(2, '0')}.</span>
+        <h2 id={`${b.id}-h`} lang={b.lang}>{b.label}</h2>
       </div>
-      <section class="section" id="career" aria-labelledby="career-h">
-        <h2 id="career-h">Career</h2>
-        <ol class="timeline">
-          {timeline.map(([when, what]) => (
-            <li><span class="caption when">{when}</span><span>{what}</span></li>
-          ))}
-        </ol>
-      </section>
+      <div class="content prose" lang={b.lang}>
+        <p>{b.text}</p>
+      </div>
+    </section>
+  ))}
+  <section class="container band section" id="career" aria-labelledby="career-h">
+    <div class="rail">
+      <span class="index">{String(bios.length + 1).padStart(2, '0')}.</span>
+      <h2 id="career-h">Career</h2>
+      <p class="meta">As stated in the biography above.</p>
     </div>
-  </div>
+    <div class="content">
+      <ol class="ruled">
+        {timeline.map(([when, what]) => (
+          <li class="row"><span class="meta">{when}</span><p>{what}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
 </Base>
-
-<style>
-  .bio-lang { display: none; }
-  .bio-lang:target { display: block; }
-  .bios:not(:has(.bio-lang:target)) #en { display: block; }
-  .bio-lang p { margin: 0; }
-  .bios + .section { margin-top: clamp(3.5rem, 8vw, 5.5rem); }
-  .timeline { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .timeline li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.2rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
-  @media (min-width: 40rem) { .timeline li { grid-template-columns: 10rem minmax(0, 1fr); gap: var(--gutter); } }
-  .when { color: var(--ink-3); padding-top: 0.15rem; font-variant-numeric: tabular-nums; }
-</style>

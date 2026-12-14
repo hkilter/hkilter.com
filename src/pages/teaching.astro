@@ -1,81 +1,84 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import Contents from '../components/Contents.astro';
+import Hero from '../components/Hero.astro';
 // Copied from the Notion "Teaching" and "Teaching Philosophy" pages.
 import { philosophy, terms, forStudents, readings } from '../data/teaching';
 const [now] = terms;
-const toc = [
-  { id: 'courses', text: 'Courses' },
-  { id: 'students', text: 'For students' },
-  { id: 'philosophy', text: 'Teaching philosophy' },
-  { id: 'readings', text: 'Readings' },
-];
 ---
 <Base title="Teaching" description="Teaching philosophy, courses, notes for students and readings.">
-  <PageHead
-    strong="Teaching"
-    span="Courses, notes and readings"
-    details={[
-      { label: `This term, ${now.term}`, items: now.courses.map((c) => ({ text: c })) },
-      { label: 'For students', items: forStudents.map((s) => ({ text: s.title, href: s.href })) },
+  <Hero
+    title="Teaching"
+    lead={philosophy[0]}
+    pills={[
+      { text: `This term, ${now.term}` },
+      ...now.courses.map((c) => ({ text: c })),
     ]}
   />
-  <div class="grid body">
-    <Contents items={toc} />
-    <div class="column">
-      <p class="lede">{philosophy[0]}</p>
 
-      <section class="section" id="courses" aria-labelledby="courses-h">
-        <h2 id="courses-h">Courses</h2>
-        {terms.map((t, i) => (
-          <div class="term">
-            <h3 class="caption">{t.term}{i === 0 && ' · this term'}</h3>
-            <ul>{t.courses.map((c) => <li>{c}</li>)}</ul>
-          </div>
-        ))}
-      </section>
-
-      <section class="section" id="students" aria-labelledby="students-h">
-        <h2 id="students-h">For students</h2>
-        <ul class="rows">
-          {forStudents.map((s) => <li><a href={s.href}>{s.title}</a></li>)}
-        </ul>
-      </section>
-
-      <section class="section" id="philosophy" aria-labelledby="philosophy-h">
-        <h2 id="philosophy-h">Teaching philosophy</h2>
-        <div class="prose">
-          {philosophy.slice(1).map((p) => <p>{p}</p>)}
-          <p>Good luck,<br />Prof. H. Kemal İlter, PhD</p>
-        </div>
-      </section>
-
-      <section class="section" id="readings" aria-labelledby="readings-h">
-        <h2 id="readings-h">Readings</h2>
-        {readings.map((r) => (
-          <div class="term">
-            <h3 class="caption">{r.group}</h3>
-            <ol>
-              {r.items.map((i) => <li>{i.by}, <a href={i.href}><i>{i.title}</i></a>, {i.year}.</li>)}
-            </ol>
-          </div>
-        ))}
-      </section>
+  <section class="container band section" id="courses" aria-labelledby="courses-h">
+    <div class="rail">
+      <span class="index">01.</span>
+      <h2 id="courses-h">Courses</h2>
     </div>
-  </div>
+    <div class="content">
+      <ul class="ruled">
+        {terms.map((t, i) => (
+          <li class="row">
+            <span class="meta">{t.term}{i === 0 && ' · this term'}</span>
+            <div>{t.courses.map((c) => <p>{c}</p>)}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container band section" id="students" aria-labelledby="students-h">
+    <div class="rail">
+      <span class="index">02.</span>
+      <h2 id="students-h">For students</h2>
+    </div>
+    <div class="content">
+      <ul class="ruled">
+        {forStudents.map((s) => <li><a class="go" href={s.href}>{s.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container band section" id="philosophy" aria-labelledby="philosophy-h">
+    <div class="rail">
+      <span class="index">03.</span>
+      <h2 id="philosophy-h">Teaching philosophy</h2>
+    </div>
+    <div class="content prose">
+      {philosophy.slice(1).map((p) => <p>{p}</p>)}
+      <p>Good luck,<br />Prof. H. Kemal İlter, PhD</p>
+    </div>
+  </section>
+
+  <section class="container band section" id="readings" aria-labelledby="readings-h">
+    <div class="rail">
+      <span class="index">04.</span>
+      <h2 id="readings-h">Readings</h2>
+    </div>
+    <div class="content">
+      {readings.map((r) => (
+        <div class="group">
+          <h3>{r.group}</h3>
+          <ol class="ruled">
+            {r.items.map((i) => (
+              <li><p>{i.by}, <a href={i.href}><i>{i.title}</i></a>, {i.year}.</p></li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
 </Base>
 
 <style>
-  .term { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 1rem 0; border-top: 1px solid var(--line); }
-  .term:last-child { border-bottom: 1px solid var(--line); }
-  @media (min-width: 40rem) { .term { grid-template-columns: 10rem minmax(0, 1fr); gap: var(--gutter); } }
-  .term h3 { margin: 0; font-weight: 400; color: var(--ink-3); padding-top: 0.15rem; }
-  .term ul, .term ol { margin: 0; padding: 0; list-style: none; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.5; }
-  .term li + li { margin-top: 0.35rem; }
-  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .rows li { border-bottom: 1px solid var(--line); }
-  .rows a { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; font-size: 1.125rem; font-weight: 600; text-decoration: none; }
-  .rows a::after { content: '→'; color: var(--ink-3); }
-  .rows a:hover { text-decoration: underline; }
+  .group + .group { margin-top: var(--space-xl); }
+  .group h3 { margin: 0 0 var(--space-sm); }
+  .go { display: flex; justify-content: space-between; gap: var(--space-md); font-weight: 600; text-decoration: none; }
+  .go::after { content: '→'; color: var(--color-ink-tertiary); }
+  .go:hover { text-decoration: underline; }
 </style>

@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
+import Hero from '../../components/Hero.astro';
 import Contents from '../../components/Contents.astro';
 import { allPosts, longDate, minutes } from '../../lib/posts';
 
@@ -19,50 +19,45 @@ const d = post.data;
 const hasMath = /\$[^$\n]+\$|\$\$/.test(post.body ?? '');
 const tr = d.lang === 'tr';
 const t = tr
-  ? { pub: 'Yayın', read: 'Okuma', min: 'dakika', topics: 'Konular', lang: 'Dil', newer: 'Daha yeni', older: 'Daha eski', all: 'Tüm yazılar', contents: 'İçindekiler' }
-  : { pub: 'Published', read: 'Reading time', min: 'min', topics: 'Topics', lang: 'Language', newer: 'Newer', older: 'Older', all: 'All writing', contents: 'Contents' };
+  ? { min: 'dakika okuma', newer: 'Daha yeni', older: 'Daha eski', all: 'Tüm yazılar', contents: 'İçindekiler', writing: 'Yazı' }
+  : { min: 'min read', newer: 'Newer', older: 'Older', all: 'All writing', contents: 'Contents', writing: 'Writing' };
 const langName: Record<string, string> = { en: 'English', tr: 'Türkçe', fr: 'Français' };
-
-// Split "Main: second half" titles into a sans and a serif part.
-const cut = d.title.indexOf(': ');
-const strong = cut > 0 ? d.title.slice(0, cut) : d.title;
-const span = cut > 0 ? d.title.slice(cut + 2) : undefined;
 
 const at = (n: number) => headings.filter((h) => h.depth === n).length;
 const depth = at(2) >= 2 ? 2 : 3;
 const toc = headings.filter((h) => h.depth === depth).map((h) => ({ id: h.slug, text: h.text }));
-
-const details = [
-  { label: t.pub, value: longDate(d.date, d.lang) },
-  { label: t.read, value: `${minutes(d.words)} ${t.min}` },
-  ...(d.tags.length ? [{ label: t.topics, items: d.tags.map((x) => ({ text: x })) }] : []),
-  { label: t.lang, value: langName[d.lang] },
-];
+const year = d.date.getUTCFullYear();
 ---
 <Base title={d.title} description={d.description} lang={d.lang} type="article" math={hasMath}>
-  <PageHead strong={strong} span={span} details={details} />
-  <div class="grid body">
-    {toc.length >= 2 ? <Contents items={toc} label={t.contents} /> : <div class="contents"><a class="caption back" href="/writing/">← {t.all}</a></div>}
-    <article class="column">
-      {d.description && <p class="lede" lang={d.lang}>{d.description}</p>}
+  <Hero
+    title={d.title}
+    lead={d.description}
+    leadLang={d.lang}
+    pills={[
+      { text: longDate(d.date, d.lang) },
+      { text: `${minutes(d.words)} ${t.min}` },
+      { text: langName[d.lang] },
+      ...d.tags.map((x) => ({ text: x })),
+    ]}
+  />
+  <div class="container band section">
+    <div class="rail">
+      <div class="sticky">
+        <span class="index">{year}.</span>
+        <p class="meta"><a href="/writing/">← {t.all}</a></p>
+        {toc.length >= 2 && <Contents items={toc} label={t.contents} />}
+      </div>
+    </div>
+    <article class="content">
       <div class="prose" lang={d.lang}>
         <Content />
       </div>
-      <nav class="pager" aria-label="More writing">
-        {newer ? <a href={`/writing/${newer.id}/`}><span class="label">{t.newer}</span><span class="pt">{newer.data.title}</span></a> : <span />}
-        {older && <a href={`/writing/${older.id}/`} class="older"><span class="label">{t.older}</span><span class="pt">{older.data.title}</span></a>}
-      </nav>
     </article>
   </div>
+  <nav class="container band" aria-label="More writing">
+    <div class="pager">
+      {newer ? <a href={`/writing/${newer.id}/`} hreflang={newer.data.lang}><span class="meta">← {t.newer}</span><span class="pt">{newer.data.title}</span></a> : <span />}
+      {older && <a href={`/writing/${older.id}/`} hreflang={older.data.lang} class="older"><span class="meta">{t.older} →</span><span class="pt">{older.data.title}</span></a>}
+    </div>
+  </nav>
 </Base>
-
-<style>
-  .back { display: inline-block; color: var(--ink-2); text-decoration: none; }
-  .back:hover { color: var(--ink); }
-  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); margin-top: 5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
-  .pager a { display: grid; gap: 0.3rem; text-decoration: none; }
-  .pager a:hover .pt { text-decoration: underline; }
-  .pager .older { text-align: right; }
-  .pager .pt { font-weight: 600; line-height: 1.3; }
-  @media (max-width: 40rem) { .pager { grid-template-columns: 1fr; } .pager .older { text-align: left; } }
-</style>

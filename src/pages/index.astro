@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
+import Hero from '../components/Hero.astro';
 import PostList from '../components/PostList.astro';
 import { allPosts } from '../lib/posts';
 import { site } from '../data/site';
@@ -12,26 +12,42 @@ const now = terms[0];
 const count = (t: string) => groups.find((g) => g.title === t)?.entries.length ?? 0;
 ---
 <Base>
-  <PageHead
-    strong={site.name}
-    span="Management Information Systems"
-    details={[
-      { label: 'Position', items: [{ text: 'Professor' }, { text: 'İzmir Bakırçay University' }] },
-      { label: `Teaching, ${now.term}`, items: now.courses.map((c) => ({ text: c })) },
-      { label: 'Record', items: [
-        { text: `${posts.length} pieces of writing`, href: '/writing/' },
-        { text: `${count('Publications')} publications`, href: '/research/#publications' },
-        { text: `${count('Talks')} talks`, href: '/research/#talks' },
-      ] },
-      { label: 'Elsewhere', items: site.links.slice(0, 4).map((l) => ({ text: l.label, href: l.href })) },
+  <Hero
+    title={site.name}
+    lead={site.intro}
+    pills={[
+      { text: 'Professor' },
+      { text: 'Management Information Systems' },
+      { text: 'İzmir Bakırçay University' },
     ]}
   />
-  <div class="grid body">
-    <p class="lede home-lede">{site.intro}</p>
-    <PostList posts={posts} heading="Writing" />
-  </div>
+
+  <section class="container band section" aria-labelledby="now">
+    <div class="rail">
+      <span class="index">01.</span>
+      <h2 id="now">At a glance</h2>
+    </div>
+    <div class="content">
+      <ul class="ruled">
+        <li class="row">
+          <span class="meta">Teaching, {now.term}</span>
+          <p>{now.courses.join(' · ')}</p>
+        </li>
+        <li class="row">
+          <span class="meta">Record</span>
+          <p>
+            <a href="/writing/">{posts.length} pieces of writing</a> ·
+            <a href="/research/#publications">{count('Publications')} publications</a> ·
+            <a href="/research/#talks">{count('Talks')} talks</a>
+          </p>
+        </li>
+        <li class="row">
+          <span class="meta">Elsewhere</span>
+          <p>{site.links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href} rel="me noopener">{l.label}</a></>)}</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <PostList posts={posts} title="Writing" index="02." id="writing" />
 </Base>
-<style>
-  .home-lede { grid-column: 1 / -1; }
-  @media (min-width: 60rem) { .home-lede { grid-column: 4 / span 7; } }
-</style>
