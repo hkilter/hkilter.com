@@ -1,0 +1,64 @@
+<!-- One post. The build fills each {{marker}}; a part between {{#marker}} and
+     {{/marker}} is shown only when that marker has a value. -->
+<article lang="{{lang}}">
+
+    <!-- Top Spec-Sheet Header Grid -->
+    <dl class="spec-grid">
+      <div class="spec-cell">
+        <dt class="spec-label">DATE</dt>
+        <dd class="spec-value"><time datetime="{{date_iso}}">{{date}}</time></dd>
+      </div>
+      <div class="spec-cell">
+        <dt class="spec-label">READ_TIME</dt>
+        <dd class="spec-value">{{read_time}}</dd>
+      </div>
+      <div class="spec-cell">
+        <dt class="spec-label">LANG</dt>
+        <dd class="spec-value">{{lang_name}}</dd>
+      </div>
+      <div class="spec-cell">
+        <dt class="spec-label">CATEGORY</dt>
+        <dd class="spec-value">{{category}}</dd>
+      </div>
+    </dl>
+
+    <!-- Article Title & Author -->
+    <h1 class="doc-title">{{title}}</h1>
+    {{#subtitle}}<p class="doc-subtitle" id="{{subtitle_id}}">{{subtitle}}</p>{{/subtitle}}
+    <p class="author-line">Prof. H. Kemal İlter, Ph.D. — Department of Management Information Systems, İzmir Bakırçay University</p>
+
+    <!-- Dotted Contents Index, made from the post's headings -->
+    {{#contents}}
+    <nav class="index-box" aria-label="{{contents_label}}">
+      <div class="index-header">
+        <span>00 // CONTENTS INDEX</span>
+        <span>MEASURE: 740PX</span>
+      </div>
+      <ol class="index-list">
+{{contents}}
+      </ol>
+    </nav>
+    {{/contents}}
+
+    <!-- Lead / Abstract: the paragraphs before the first heading -->
+    {{#lead}}
+    <div class="lead-abstract">
+{{lead}}
+    </div>
+    {{/lead}}
+
+    <!-- The text of the post, in numbered sections -->
+    <div class="article-body">
+{{body}}
+    </div>
+
+</article>
+
+<!-- Newer and older posts -->
+<nav class="pager" aria-label="{{more_label}}">
+  {{#newer_url}}<a href="{{newer_url}}" hreflang="{{newer_lang}}"><span class="pager-label">← {{newer_label}}</span><span class="pager-title">{{newer_title}}</span></a>{{/newer_url}}
+  {{^newer_url}}<span></span>{{/newer_url}}
+  {{#older_url}}<a class="older" href="{{older_url}}" hreflang="{{older_lang}}"><span class="pager-label">{{older_label}} →</span><span class="pager-title">{{older_title}}</span></a>{{/older_url}}
+  {{^older_url}}<span></span>{{/older_url}}
+  <a class="pager-all" href="/writing/"><span class="pager-label">{{all_label}}</span></a>
+</nav>

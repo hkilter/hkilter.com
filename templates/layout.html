@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{page_title}}</title>
+  <meta name="description" content="{{description}}" />
+  <meta name="author" content="H. Kemal İlter" />
+  <link rel="canonical" href="{{url}}" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" type="application/rss+xml" title="H. Kemal İlter: writing" href="/rss.xml" />
+  <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+  <meta property="og:title" content="{{title}}" />
+  <meta property="og:description" content="{{description}}" />
+  <meta property="og:type" content="{{og_type}}" />
+  <meta property="og:url" content="{{url}}" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:site" content="@hkilter" />
+  <link rel="preload" href="/assets/fonts/crimson-pro-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/main.css" />
+  {{#math}}<link rel="stylesheet" href="/katex/katex.min.css" />{{/math}}
+  <script>
+    // Apply the theme the reader chose before the page paints.
+    try {
+      var t = localStorage.getItem('hkilter-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Top Utility Bar -->
+  <header class="top-bar">
+    <div class="site-reg">
+      <span class="status-dot" aria-hidden="true"></span>
+      <a href="/">HKILTER.COM</a>
+      {{#section}}<span aria-hidden="true">/</span>
+      <a href="{{section_url}}">{{section}}</a>{{/section}}
+    </div>
+    <div class="toolbar-actions">
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/writing/">WRITING</a></li>
+          <li><a href="/bio/">BIO</a></li>
+          <li><a href="/research/">RESEARCH</a></li>
+          <li><a href="/teaching/">TEACHING</a></li>
+        </ul>
+      </nav>
+      <button class="btn-mono" id="toggle-theme-btn" type="button" aria-pressed="false" title="Switch between Light Paper and Dark Lab">DARK LAB</button>
+    </div>
+  </header>
+
+  <!-- Main Reading Column -->
+  <main class="monograph-wrapper" id="main">
+{{content}}
+
+    <footer class="site-footer">
+      <div>&copy; {{year}} H. Kemal İlter · Department of Management Information Systems, İzmir Bakırçay University</div>
+      <div>SOURCE: <a href="{{url}}">{{url}}</a></div>
+      <ul aria-label="Elsewhere">
+        <li><a href="https://www.twitter.com/hkilter" rel="me noopener">X / TWITTER</a></li>
+        <li><a href="https://www.github.com/hkilter" rel="me noopener">GITHUB</a></li>
+        <li><a href="https://www.linkedin.com/in/hkilter/" rel="me noopener">LINKEDIN</a></li>
+        <li><a href="https://www.researchgate.net/profile/H-Kemal-Ilter" rel="me noopener">RESEARCHGATE</a></li>
+        <li><a href="https://scholar.google.com/citations?user=ukW_8fIAAAAJ&amp;hl=en" rel="me noopener">GOOGLE SCHOLAR</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+    </footer>
+  </main>
+</body>
+</html>

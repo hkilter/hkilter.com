@@ -1,13 +1,15 @@
 // Runs the Notion fetch against a fake Notion API with one post of every
-// block type, and checks the Markdown it writes. No network, no key.
+// block type, checks the Markdown it writes, then turns that Markdown into
+// HTML the way scripts/build.mjs does and checks the HTML. No network, no key.
 //
-//   npm run test:notion            check, then remove what it wrote
-//   npm run test:notion -- --keep  leave the output, to look at it with `astro build`
+//   npm test                                 check, then remove what it wrote
+//   node scripts/notion/test.mjs --keep      leave the output in .cache/ to look at
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchNotion } from '../fetch-notion.mjs';
+import { fetchNotion, NOTION_OUT } from './fetch.mjs';
+import { fill, readPost, renderPost } from '../build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const keep = process.argv.includes('--keep');
@@ -114,9 +116,10 @@ const download = async (url, dest) => {
   writeFileSync(dest, dest.endsWith('.png') ? Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') : 'test');
 };
 
-const { posts, warnings } = await fetchNotion({ client, databaseId: '12b23fddc7bf80198dadde28ae771ccc', download });
+const site = join(root, '.cache/test-site');
+const { posts, warnings } = await fetchNotion({ client, databaseId: '12b23fddc7bf80198dadde28ae771ccc', download, siteDir: site });
 
-const out = join(root, 'src/content/notion');
+const out = NOTION_OUT;
 assert.deepEqual(posts.map((p) => p.slug).sort(), ['turkce-baslik-yeni-yazi', 'understanding-the-bell-curve']);
 assert.ok(existsSync(join(out, 'understanding-the-bell-curve.md')), 'keeps the existing slug');
 assert.ok(existsSync(join(out, 'sentetik-ortak-sorulariniz-ve-yanitlar.md')), 'keeps the Markdown post marked keep: true');
@@ -160,8 +163,41 @@ assert.ok(warnings.some((w) => w.includes('"unsupported"')));
 const bell = readFileSync(join(out, 'understanding-the-bell-curve.md'), 'utf8');
 assert.ok(bell.includes('lang: "en"') && bell.includes('tags: ["science"]') && !bell.includes('math:'));
 
+assert.ok(downloads.every(([, d]) => d.startsWith(site)), 'files are saved into the built site');
 console.log('\nNotion fetch test passed.');
-if (!keep) {
-  rmSync(out, { recursive: true, force: true });
-  for (const d of ['public/images/notion', 'public/files/notion']) rmSync(join(root, d), { recursive: true, force: true });
-}
+
+// The same post as HTML.
+const r = renderPost(readPost(join(out, 'turkce-baslik-yeni-yazi.md')).body, { lang: 'tr' });
+const html = r.subtitle + r.lead + r.body;
+const in_ = (s) => assert.ok(html.includes(s), `expected in HTML:\n${s}\n--- in ---\n${html}`);
+assert.equal(r.subtitle, 'A new post', 'the opening heading is the subtitle');
+in_('Opening with <strong>bold</strong> and <em>italic</em> text, a price of $5, a_b*c and an equation <span class="katex">');
+in_('<p># not a heading</p>');
+in_('<a href="/writing/understanding-the-bell-curve/">Understanding the Bell Curve</a>');
+in_('<ul>\n<li>first<ul>\n<li>nested</li>');
+in_('<li><input checked="" disabled="" type="checkbox"> done item</li>');
+in_('<blockquote>\n<p>A quote</p>');
+in_('<aside class="callout"><span class="callout-icon" aria-hidden="true">💡</span>');
+in_('<details>\n<summary>More</summary>');
+in_('<div class="math-block"><span class="katex-display">');
+in_('<pre><code class="language-javascript">const x = 1 * 2;\n</code></pre>');
+in_('<figcaption>Figure 1. A plot</figcaption>');
+in_('<div class="table-wrapper"><table>');
+in_('<div class="cols">');
+assert.ok(!html.includes('katex-error'), 'every formula is read');
+
+// Quotes, dashes and headings.
+const t = renderPost('Intro "quoted" -- it\'s fine...\n\n# One\n\ntext\n\n## Sub\n\n# Two\n\nmore\n\n# References\n\n- A. (2020).\n');
+assert.ok(t.lead.includes('Intro “quoted” — it’s fine…'), t.lead);
+assert.ok(t.body.includes('<section class="article-section" id="one">') && t.body.includes('<h3 id="sub">Sub</h3>'), t.body);
+assert.ok(t.body.includes('<section class="article-section references" id="references">'), t.body);
+assert.equal(t.sections, 3);
+assert.ok(t.contents.includes('BIB.01') && t.contents.includes('SEC.02'), t.contents);
+assert.ok(renderPost('`a "b"`').body.includes('<code>a &quot;b&quot;</code>'), 'code is left alone');
+
+// Templates.
+assert.equal(fill('<!-- note {{x}} -->\n{{#a}}A{{a}}{{/a}}{{^b}}no b{{/b}}', { a: 1, b: '' }, 't'), 'A1no b');
+assert.throws(() => fill('{{missing}}', {}, 't'), /no value for \{\{missing\}\}/);
+console.log('HTML test passed.');
+
+if (!keep) for (const d of [out, site]) rmSync(d, { recursive: true, force: true });
