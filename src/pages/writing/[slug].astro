@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 const d = post.data;
-const hasMath = /\$[^$\n]+\$|\$\$/.test(post.body ?? '');
+const hasMath = d.math || /\$[^$\n]+\$|\$\$/.test(post.body ?? '');
 const tr = d.lang === 'tr';
 const t = tr
   ? { min: 'dakika okuma', newer: 'Daha yeni', older: 'Daha eski', all: 'Tüm yazılar', contents: 'İçindekiler', writing: 'Yazı' }
