@@ -7,6 +7,7 @@ lang: tr
 description: "Dec 10, 2026 • H. Kemal İlterSeminerden önce iki paket hâlinde on dokuz soru gönderdiniz. Örtüşenleri birleştirdim ve on dört soruyu genelden özele doğru sıraladım. Her yanıt…"
 words: 1865
 notion: "https://app.notion.com/p/19d23fddc7bf82cdb3cc016589e3eca0"
+keep: true
 ---
 ## Sentetik Ortak: Çok-Ajanlı Bilimde İnsan Olmak - Sorularınız ve Yanıtlar
 
