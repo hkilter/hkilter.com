@@ -20,7 +20,7 @@ const eq = (expression) => ({ type: 'equation', plain_text: expression, href: nu
 const mention = (id, plain_text) => ({ type: 'mention', plain_text, href: `https://www.notion.so/${id}`, mention: { type: 'page', page: { id } }, annotations: {} });
 
 let n = 0;
-const block = (type, data, kids) => ({ object: 'block', id: `b${String(++n).padStart(7, '0')}-0000-0000-0000-000000000000`, type, has_children: !!kids, [type]: data, _kids: kids });
+const block = (type, data, kids) => ({ object: 'block', id: `21323fdd-c7bf-80aa-bb00-${String(++n).padStart(12, '0')}`, type, has_children: !!kids, [type]: data, _kids: kids });
 
 const BELL = '21123fdd-c7bf-80da-b5a7-e8f265b78f0e';
 const NEW = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
@@ -39,7 +39,12 @@ const page = (id, title, tags, extra = {}) => ({
 });
 
 const pages = {
-  [BELL]: [block('paragraph', { rich_text: [rt('Short body for the bell curve.')] })],
+  [BELL]: [
+    block('paragraph', { rich_text: [rt('Short body for the bell curve.')] }),
+    // Two images with the same file name, made in the same minute, as in the Tufte posts.
+    block('image', { type: 'file', file: { url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/a/b/image.png' }, caption: [] }),
+    block('image', { type: 'file', file: { url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/c/d/image.png' }, caption: [] }),
+  ],
   [NEW]: [
     block('synced_block', { synced_from: null }, [block('paragraph', { rich_text: [rt('Site navigation that must not appear')] })]),
     block('heading_1', { rich_text: [rt('A new post', { bold: true })], is_toggleable: false }),
@@ -148,7 +153,8 @@ has('<th>Term</th><th>Value</th>');
 has('<td>Mean &lt;μ&gt;</td><td><span class="katex">');
 has('<div class="cols">');
 hasNot('prod-files-secure');
-assert.equal(downloads.length, 2);
+assert.equal(downloads.length, 4);
+assert.equal(new Set(downloads.map(([, d]) => d)).size, 4, 'every file gets its own name');
 assert.ok(warnings.some((w) => w.includes('"unsupported"')));
 
 const bell = readFileSync(join(out, 'understanding-the-bell-curve.md'), 'utf8');

@@ -86,11 +86,14 @@ export async function fetchNotion({ client, databaseId, download = downloadTo })
   };
 
   const warnings = [];
+  let assets = 0;
+  let withMath = 0;
   for (const post of posts) {
     const pid = notionId(post.page.id);
     const asset = async (url, block, kind) => {
       const name = fileName(url, block);
-      const rel = `${kind === 'image' ? 'images' : 'files'}/notion/${pid}/${block.id.replace(/-/g, '').slice(0, 8)}-${name}`;
+      const rel = `${kind === 'image' ? 'images' : 'files'}/notion/${pid}/${block.id.replace(/-/g, '').slice(-12)}-${name}`;
+      assets++;
       await download(url, join(PUBLIC, rel));
       return `/${rel}`;
     };
@@ -107,6 +110,7 @@ export async function fetchNotion({ client, databaseId, download = downloadTo })
       notion: post.page.url,
       ...(r.state.math ? { math: true } : {}),
     };
+    if (r.state.math) withMath++;
     writeFileSync(join(OUT, `${post.slug}.md`), frontMatter(fm) + body + '\n');
     log(`${post.slug}`);
   }
@@ -129,7 +133,7 @@ export async function fetchNotion({ client, databaseId, download = downloadTo })
 
   writeFileSync(join(OUT, '.source'), `notion ${new Date().toISOString()}\n`);
   for (const w of warnings) log('note:', w);
-  log(`${posts.length} posts from Notion, ${kept} kept from Markdown`);
+  log(`${posts.length} posts from Notion, ${kept} kept from Markdown, ${assets} images and files saved, ${withMath} posts with math`);
   return { posts, warnings };
 }
 
@@ -213,6 +217,10 @@ async function downloadTo(url, dest) {
 // ---------- entry point ----------
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  // Astro keeps loaded posts in a cache that the deploy action restores between
+  // builds. Posts read from another folder in an earlier build would then count
+  // twice, so start each build with a fresh store (images stay cached).
+  for (const f of ['node_modules/.astro/data-store.json', '.astro/data-store.json']) rmSync(join(root, f), { force: true });
   const key = process.env.NOTION_API_KEY || process.env.NOTION_TOKEN;
   const databaseId = notionId(process.env.NOTION_DATABASE_ID || process.env.NOTION_PAGE_ID || '');
   if (!key) {
