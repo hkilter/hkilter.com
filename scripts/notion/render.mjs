@@ -322,11 +322,19 @@ export function guessLang(title, md) {
   return (md.match(/[ıştğ]/g) || []).length > 60 && /[ığş]/.test(title + md.slice(0, 400)) ? 'tr' : 'en';
 }
 
+// A paragraph that only sets a subtitle or a section name, such as a bold
+// line or "Giriş", is not a summary of the post.
+function subtitle(p) {
+  if (/^(\*\*|\*|_)[^\n]+\1$/.test(p) && !/\*\*.+\*\*.+\*\*/.test(p)) return true;
+  const t = plain(p);
+  return t.length < 140 && !/[.!?:…)"”]$/.test(t);
+}
+
 export function describe(md) {
   const first = md
     .split('\n\n')
     .map((p) => p.trim())
-    .find((p) => p && !/^(#|<|>|---|\||-|\d+\.|\$\$|```|~~~)/.test(p)) || '';
+    .find((p) => p && !/^(#|<|>|---|\||-|\d+\.|\$\$|```|~~~)/.test(p) && !subtitle(p)) || '';
   let d = plain(first);
   if (d.length > 180) d = d.slice(0, 177).replace(/\s+\S*$/, '') + '…';
   return d;
