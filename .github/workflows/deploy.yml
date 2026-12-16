@@ -1,9 +1,9 @@
 name: Build and deploy
 
-# The posts come from Notion at build time (scripts/fetch-notion.mjs), so the
+# scripts/build.mjs fills the HTML templates with the posts from Notion, so the
 # site is rebuilt every night to pick up edits made in Notion. "Run workflow"
-# on the Actions tab rebuilds it at once. Pull requests are built but not
-# deployed.
+# on the Actions tab rebuilds it at once. Pull requests are built and checked
+# but not deployed.
 on:
   push:
     branches: [main]
@@ -29,9 +29,17 @@ jobs:
       NOTION_DATABASE_ID: ${{ vars.NOTION_DATABASE_ID || '12b23fddc7bf80198dadde28ae771ccc' }} # the Posts database
     steps:
       - uses: actions/checkout@v6
-      - uses: withastro/action@v6
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run check
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
 
   deploy:
     needs: build

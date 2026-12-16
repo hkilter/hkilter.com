@@ -1,10 +1,10 @@
-// Fetches the posts from the Notion "Posts" database at build time and writes
-// them as Markdown into src/content/notion/, with every Notion-hosted image and
-// file saved under public/ so nothing on the live site points at Notion's
-// short-lived links.
+// Fetches the posts from the Notion "Posts" database and writes them as
+// Markdown into .cache/notion/, with every Notion-hosted image and file saved
+// into the built site (dist/images/notion/, dist/files/notion/), so nothing on
+// the live site points at Notion's short-lived links.
 //
-// Runs before `astro build` (see package.json). Without NOTION_API_KEY it does
-// nothing, and the site is built from the Markdown in src/content/posts/.
+// scripts/build.mjs calls it when NOTION_API_KEY is set. It can also be run on
+// its own (`npm run fetch`) to look at the Markdown it writes.
 //
 // Environment:
 //   NOTION_API_KEY      the integration's secret (ntn_...)
@@ -16,18 +16,19 @@ import { dirname, extname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { describe, guessLang, makeRenderer, notionId, plain, plainText, slugify } from './notion/render.mjs';
+import { describe, guessLang, makeRenderer, notionId, plain, plainText, slugify } from './render.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(root, 'src/content/notion');
-const MD_POSTS = join(root, 'src/content/posts');
-const SLUGS = join(root, 'src/data/notion-slugs.json');
-const PUBLIC = join(root, 'public');
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+export const NOTION_OUT = join(root, '.cache/notion');
+const MD_POSTS = join(root, 'content/posts');
+const SLUGS = join(root, 'content/notion-slugs.json');
 const MAX_FILE = 50 * 1024 * 1024; // GitHub Pages refuses files over 100 MB
 
 const log = (...a) => console.log('[notion]', ...a);
 
-export async function fetchNotion({ client, databaseId, download = downloadTo }) {
+export async function fetchNotion({ client, databaseId, download = downloadTo, siteDir = join(root, 'dist') }) {
+  const OUT = NOTION_OUT;
+  const PUBLIC = siteDir;
   // 1. Find the data source behind the database (Notion API 2025-09-03).
   let dataSourceId = databaseId;
   try {
@@ -217,17 +218,11 @@ async function downloadTo(url, dest) {
 // ---------- entry point ----------
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  // Astro keeps loaded posts in a cache that the deploy action restores between
-  // builds. Posts read from another folder in an earlier build would then count
-  // twice, so start each build with a fresh store (images stay cached).
-  for (const f of ['node_modules/.astro/data-store.json', '.astro/data-store.json']) rmSync(join(root, f), { force: true });
   const key = process.env.NOTION_API_KEY || process.env.NOTION_TOKEN;
   const databaseId = notionId(process.env.NOTION_DATABASE_ID || process.env.NOTION_PAGE_ID || '');
   if (!key) {
-    // No key: build from the Markdown posts, and make sure an old fetch is not used.
-    rmSync(OUT, { recursive: true, force: true });
-    log('NOTION_API_KEY is not set, so the posts come from src/content/posts/.');
-    process.exit(0);
+    console.error('[notion] NOTION_API_KEY is not set.');
+    process.exit(1);
   }
   if (!databaseId) {
     console.error('[notion] NOTION_DATABASE_ID is missing or is not a Notion id or URL.');
@@ -236,8 +231,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     await fetchNotion({ client: new Client({ auth: key, retry: { maxRetries: 5 } }), databaseId });
   } catch (e) {
-    // Fail the build, so the site that is live stays as it is.
-    rmSync(OUT, { recursive: true, force: true });
+    rmSync(NOTION_OUT, { recursive: true, force: true });
     console.error(`[notion] ${e.message}`);
     process.exit(1);
   }

@@ -1,0 +1,9 @@
+<!-- One entry in a list of writing ({{posts}} on a page). -->
+<li class="post-item" data-lang="{{lang}}" data-tags="{{tags_data}}">
+  <time class="post-date" datetime="{{date_iso}}">{{date_short}}</time>
+  <div>
+    <a class="post-title" href="{{url}}" hreflang="{{lang}}">{{title}}</a>
+    {{#summary}}<p class="post-summary" lang="{{lang}}">{{summary}}</p>{{/summary}}
+    <p class="post-meta">{{#lang_tag}}<span class="lang-tag">{{lang_tag}}</span> · {{/lang_tag}}{{#tags}}{{tags}} · {{/tags}}{{read_time}}</p>
+  </div>
+</li>
