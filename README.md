@@ -57,8 +57,8 @@ The posts are written in Notion, in the Posts database under Blog. When `NOTION_
 - **Optional columns:** `Slug` (the address under `/writing/`), `Language` (`en`, `tr` or `fr`; otherwise guessed from the text) and `Description` (otherwise the first paragraph).
 - **Addresses:** posts that were on the site before the switch keep their addresses, listed in `content/notion-slugs.json`. A new post's address is made from its title when it is first built; set `Slug` to keep it fixed if the title may change.
 - **Blocks:** paragraphs, headings, lists, to-dos, quotes, callouts, toggles, code, equations (inline and block), images, files and PDFs, bookmarks and embeds (as links), tables and columns. Synced blocks, which held the old Notion site's navigation, and tables of contents are left out.
-- **Markdown posts:** when the posts come from Notion, only Markdown posts in `content/posts/` marked `keep: true` (today, Sentetik Ortak, which is not in the Posts database, and the ten posts first published on Medium) are added to them.
-- **Posts from Medium:** the ten posts from medium.com/@hkilter are Markdown files in `content/posts/` with `keep: true` and a `medium:` line giving the original address. Their images are in `public/images/medium/`, and each post ends with a line saying when it first appeared on Medium, with a link. If one of them is later added to Notion with the same address, the Notion copy wins and the build notes it.
+- **Markdown posts:** when the posts come from Notion, only Markdown posts in `content/posts/` marked `keep: true` (today, Sentetik Ortak, which is not in the Posts database, and the nineteen posts first published on Medium) are added to them.
+- **Posts from Medium:** the nineteen posts from medium.com/@hkilter (2017 to 2025) are Markdown files in `content/posts/` with `keep: true` and a `medium:` line giving the original address. Their images are in `public/images/medium/`, and each post ends with a line saying when it first appeared on Medium, with a link. If one of them is later added to Notion with the same address, the Notion copy wins and the build notes it.
 
 Settings, in the repository on GitHub:
 
